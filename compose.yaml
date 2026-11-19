@@ -17,5 +17,26 @@ services:
       timeout: 5s
       retries: 10
 
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: careermatch-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+      - "7860:7860"
+    environment:
+      - DATABASE_URL=postgresql+psycopg://careermatch:careermatch@db:5432/careermatch
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - CHAT_MODEL_ID=gemini-3.8-flash
+      - CHAT_MODEL_ID_FAST=gemini-3.5-flash-lite
+      - EMBEDDING_MODEL_ID=gemini-embedding-2
+      - CAREERMATCH_API_URL=http://localhost:8000
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
 volumes:
   pgdata:
