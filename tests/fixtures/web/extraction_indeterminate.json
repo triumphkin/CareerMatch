@@ -1,0 +1,17 @@
+{
+  "contract": "ExtractionOperation",
+  "description": "Fictional F01 transport example. No provider was called; not evaluation evidence or production content.",
+  "fixture_only": true,
+  "payload": {
+    "error": {
+      "code": "extraction_indeterminate",
+      "field_errors": {},
+      "message": "Extraction outcome is uncertain. It will not retry automatically."
+    },
+    "operation_id": "op_fixture_002",
+    "poll_after_ms": null,
+    "profile_id": null,
+    "retry_allowed": false,
+    "status": "indeterminate"
+  }
+}

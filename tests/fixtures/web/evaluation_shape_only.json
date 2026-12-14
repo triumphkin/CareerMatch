@@ -1,0 +1,61 @@
+{
+  "contract": "EvaluationSnapshot",
+  "description": "Fictional F01 transport example. No provider was called; not evaluation evidence or production content.",
+  "fixture_only": true,
+  "payload": {
+    "claim_review_complete": false,
+    "complete": false,
+    "completed_attempts": 0,
+    "configuration_sha256": null,
+    "contract_version": 1,
+    "dataset_sha256": "db882423a351ff5fa88d262cf9005872adac2c0ea5fce936c4cc7bdfc2a1286e",
+    "eligible_for_final_report": false,
+    "execution_dataset_sha256": "4ae5afef805a71ec9306843f7d60a84b1a5388cc2fa0c78833976a9c1efea684",
+    "expected_searches": 96,
+    "failed_attempts": 0,
+    "generated_at": "2026-12-10T10:00:00Z",
+    "gold_human_review_complete": false,
+    "held_out_attempts": 0,
+    "is_live_run": true,
+    "metrics": {
+      "multi_agent": {
+        "unsupported_claim_rate": {
+          "denominator": 0,
+          "missing_reason": "no_coverage",
+          "numerator": 0,
+          "sample_size": 0,
+          "unit": "ratio",
+          "value": null
+        }
+      },
+      "retrieval_only": {
+        "unsupported_claim_rate": {
+          "denominator": 0,
+          "missing_reason": "no_coverage",
+          "numerator": 0,
+          "sample_size": 0,
+          "unit": "ratio",
+          "value": null
+        }
+      },
+      "single_agent": {
+        "unsupported_claim_rate": {
+          "denominator": 0,
+          "missing_reason": "no_coverage",
+          "numerator": 0,
+          "sample_size": 0,
+          "unit": "ratio",
+          "value": null
+        }
+      }
+    },
+    "model_ids": [
+      "fictional-model-not-executed"
+    ],
+    "partial_attempts": 0,
+    "recorded_attempts": 0,
+    "source_sha256": "5cfc47eccf9a648d921f9d71d8694c2c230fb4bba49be4b5446a4ca967412a4c",
+    "usage_complete": false,
+    "used_mock_fallback": false
+  }
+}

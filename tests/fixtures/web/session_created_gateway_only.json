@@ -1,0 +1,16 @@
+{
+  "contract": "SessionCreated",
+  "description": "Fictional F01 transport example. No provider was called; not evaluation evidence or production content.",
+  "fixture_only": true,
+  "payload": {
+    "session": {
+      "active_profile_id": "profile_fixture_001",
+      "active_task_id": null,
+      "created_at": "2026-12-10T10:00:00Z",
+      "expires_at": "2026-12-11T10:00:00Z",
+      "selected_run_id": null,
+      "session_id": "session_fixture_001"
+    },
+    "session_token": "fictional_token_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+}

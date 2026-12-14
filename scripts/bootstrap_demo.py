@@ -10,8 +10,11 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+import tempfile
 import textwrap
+import time
 from pathlib import Path
 from typing import Any
 
@@ -37,7 +40,6 @@ from app.schemas.contracts import HardConstraints, SoftPreferences, WorkMode
 from app.services import profile_service
 from app.services.ingestion import ingest_jobs_snapshot
 
-ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_SNAPSHOT_PATH = ROOT_DIR / "data" / "fixtures" / "jobs_snapshot_300.json"
 
 DEMO_STUDENT_NAME = "Jane Smith (Demo Student)"
@@ -118,6 +120,72 @@ def seed_demo_profile(db: Session) -> CandidateProfileORM:
     return profile
 
 
+def _ingest_snapshot_paced(db: Session, snapshot_path: Path, *, batch_size: int = 25, quiet: bool = False) -> dict:
+    """Pace corpus ingestion in batches with commit checkpoints and rate-limit backoff."""
+    raw_data = json.loads(snapshot_path.read_text(encoding="utf-8"))
+    if not isinstance(raw_data, list):
+        raise TypeError("Snapshot must be a JSON list")
+
+    total_items = len(raw_data)
+    if total_items <= batch_size:
+        report = ingest_jobs_snapshot(db, str(snapshot_path))
+        db.commit()
+        return report
+
+    # Find which jobs already have embeddings in the database
+    existing_embedded_ids = set(
+        db.scalars(
+            select(JobEmbeddingORM.job_id).where(
+                JobEmbeddingORM.model_id == settings.EMBEDDING_MODEL_ID
+            )
+        ).all()
+    )
+
+    # Filter for jobs that still need ingestion or embedding
+    remaining = [j for j in raw_data if j.get("job_id") not in existing_embedded_ids]
+
+    if not quiet and remaining:
+        print(f"Ingesting {len(remaining)} pending jobs out of {total_items} in paced batches of {batch_size}...")
+
+    # Process pending jobs in chunks
+    for i in range(0, len(remaining), batch_size):
+        chunk = remaining[i : i + batch_size]
+        chunk_num = (i // batch_size) + 1
+        total_chunks = (len(remaining) + batch_size - 1) // batch_size
+
+        if not quiet:
+            print(f"  -> Batch {chunk_num}/{total_chunks} ({len(chunk)} jobs)...", end=" ", flush=True)
+
+        for attempt in range(1, 4):
+            try:
+                with tempfile.NamedTemporaryFile(mode="w", suffix=".json") as f:
+                    json.dump(chunk, f)
+                    f.flush()
+                    ingest_jobs_snapshot(db, f.name)
+                    db.commit()
+                if not quiet:
+                    print("done.")
+                break
+            except Exception as exc:
+                db.rollback()
+                if "429" in str(exc) and attempt < 3:
+                    wait_s = 15 * attempt
+                    if not quiet:
+                        print(f"rate limit encountered; pausing {wait_s}s (attempt {attempt}/3)...", end=" ", flush=True)
+                    time.sleep(wait_s)
+                else:
+                    raise
+
+        # Short pause between batches to respect RPM
+        if i + batch_size < len(remaining):
+            time.sleep(4)
+
+    # Final pass on the full snapshot to establish global dedup keys and final report
+    final_report = ingest_jobs_snapshot(db, str(snapshot_path))
+    db.commit()
+    return final_report
+
+
 def bootstrap(
     session: Session | None = None,
     snapshot_path: str | Path | None = None,
@@ -139,8 +207,8 @@ def bootstrap(
     db = SessionLocal() if owns_session else session
 
     try:
-        # Ingest jobs
-        ingest_report = ingest_jobs_snapshot(db, str(path))
+        # Ingest jobs with pacing
+        ingest_report = _ingest_snapshot_paced(db, path, quiet=quiet)
 
         # Seed demo candidate profile
         profile = seed_demo_profile(db)

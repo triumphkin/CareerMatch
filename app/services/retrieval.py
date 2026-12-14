@@ -133,7 +133,12 @@ def _retrieval_statement():
 
 
 def hybrid_search_jobs(
-    db: Session, query: str, hard: HardConstraints, limit: int = 10
+    db: Session,
+    query: str,
+    hard: HardConstraints,
+    limit: int = 10,
+    *,
+    provider_factory=None,
 ) -> dict:
     """Evaluate at most 25 fused rows; return up to limit candidates and 5 rejections.
 
@@ -173,7 +178,11 @@ def hybrid_search_jobs(
             )
         ):
             return result
-        with GeminiService(config=settings) as service:
+        with (
+            provider_factory()
+            if provider_factory is not None
+            else GeminiService(config=settings)
+        ) as service:
             vector = _query_vector(
                 service.embed_texts([query], task_type="RETRIEVAL_QUERY")
             )

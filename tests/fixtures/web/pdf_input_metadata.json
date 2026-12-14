@@ -1,0 +1,9 @@
+{
+  "contract": "ProfilePDFInput",
+  "description": "Fictional F01 transport example. No provider was called; not evaluation evidence or production content.",
+  "fixture_only": true,
+  "payload": {
+    "file": "binary-part-placeholder-not-a-real-pdf",
+    "name": "Fictional PDF Candidate"
+  }
+}

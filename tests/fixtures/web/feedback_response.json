@@ -1,0 +1,11 @@
+{
+  "contract": "FeedbackResponse",
+  "description": "Fictional F01 transport example. No provider was called; not evaluation evidence or production content.",
+  "fixture_only": true,
+  "payload": {
+    "feedback_id": "feedback_fixture_001",
+    "job_id": "job_001",
+    "relevance": "relevant",
+    "run_id": "run_fixture_001"
+  }
+}

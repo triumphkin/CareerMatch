@@ -1,0 +1,82 @@
+{
+  "contract": "Capabilities",
+  "description": "Fictional F01 transport example. No provider was called; not evaluation evidence or production content.",
+  "fixture_only": true,
+  "payload": {
+    "budget": {
+      "available": false,
+      "reason_code": "not_ready"
+    },
+    "contract_version": 1,
+    "extraction_readiness": {
+      "admission_ready": false,
+      "deadline_ready": false,
+      "deletion_ready": false,
+      "idempotency_ready": false
+    },
+    "fresh_execution": {
+      "available": false,
+      "reason_code": "not_ready"
+    },
+    "fresh_extraction": {
+      "available": false,
+      "reason_code": "not_ready"
+    },
+    "provider": {
+      "available": false,
+      "reason_code": "not_configured"
+    },
+    "queue": {
+      "available": false,
+      "reason_code": "not_ready"
+    },
+    "remote_eligibility_scope": "india",
+    "replay": {
+      "available": true,
+      "reason_code": null
+    },
+    "sample": {
+      "available": true,
+      "reason_code": null
+    },
+    "sources": [
+      {
+        "available": true,
+        "reason_code": null,
+        "source_mode": "synthetic"
+      },
+      {
+        "available": false,
+        "reason_code": "in_development",
+        "source_mode": "live_listings"
+      }
+    ],
+    "supported_cities": [
+      "Bengaluru",
+      "Delhi",
+      "Hyderabad",
+      "Pune",
+      "Mumbai",
+      "Chennai",
+      "San Francisco",
+      "New York",
+      "Toronto",
+      "Vancouver"
+    ],
+    "supported_variants": [
+      "retrieval_only",
+      "single_agent",
+      "multi_agent"
+    ],
+    "supported_work_modes": [
+      "remote",
+      "hybrid",
+      "onsite"
+    ],
+    "upload_limits": {
+      "accepted_media_types": [
+        "application/pdf"
+      ]
+    }
+  }
+}

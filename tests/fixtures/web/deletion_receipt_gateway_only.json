@@ -1,0 +1,16 @@
+{
+  "contract": "DeletionReceipt",
+  "description": "Fictional F01 transport example. No provider was called; not evaluation evidence or production content.",
+  "fixture_only": true,
+  "payload": {
+    "deletion": {
+      "deleted_at": null,
+      "expires_at": "2026-12-11T10:00:00Z",
+      "poll_after_ms": 1000,
+      "requested_at": "2026-12-10T10:00:00Z",
+      "status": "pending",
+      "work_drained": false
+    },
+    "receipt_token": "fictional_receipt_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+}

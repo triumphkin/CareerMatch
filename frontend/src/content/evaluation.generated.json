@@ -1,0 +1,1147 @@
+{
+  "snapshot": {
+    "contract_version": 1,
+    "generated_at": "2026-11-19T20:31:06.007001+00:00",
+    "source_sha256": "40f9b12c30ee647fb5978ee74d453dd07103db272d0361dff09a66b2bc99fd4c",
+    "dataset_sha256": "8ebfc6c6861e6e41dcc14f5a9069874254f15aa603311ae8b16a0f58cc129692",
+    "execution_dataset_sha256": "9eb3e567c514cfe44e32a1c0e759217ca4b23c5a69a8d75bb87a38d82ec64a5e",
+    "configuration_sha256": null,
+    "model_ids": [
+      "gemini-3.5-flash-lite",
+      "gemini-3.5-flash-lite",
+      "gemini-embedding-2"
+    ],
+    "is_live_run": true,
+    "used_mock_fallback": false,
+    "complete": false,
+    "eligible_for_final_report": false,
+    "gold_human_review_complete": false,
+    "claim_review_complete": false,
+    "usage_complete": false,
+    "expected_searches": 96,
+    "recorded_attempts": 21,
+    "completed_attempts": 20,
+    "partial_attempts": 1,
+    "failed_attempts": 0,
+    "held_out_attempts": 0,
+    "metrics": {
+      "retrieval_only": {
+        "relevant_at_5": {
+          "value": 0.37142857142857144,
+          "numerator": 13,
+          "denominator": 35,
+          "sample_size": 35,
+          "unit": "ratio",
+          "missing_reason": null
+        },
+        "returned_precision": {
+          "value": 1.0,
+          "numerator": 13,
+          "denominator": 13,
+          "sample_size": 13,
+          "unit": "ratio",
+          "missing_reason": null
+        },
+        "hard_constraint_violation_rate": {
+          "value": 0.0,
+          "numerator": 0,
+          "denominator": 13,
+          "sample_size": 13,
+          "unit": "ratio",
+          "missing_reason": null
+        },
+        "unsupported_claim_rate": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "sample_size": 0,
+          "unit": "ratio",
+          "missing_reason": "pending_review"
+        },
+        "unknown_handling_accuracy": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "sample_size": 0,
+          "unit": "ratio",
+          "missing_reason": "no_coverage"
+        },
+        "memory_correctness": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "sample_size": 0,
+          "unit": "ratio",
+          "missing_reason": "no_coverage"
+        },
+        "abstention_accuracy": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "sample_size": 0,
+          "unit": "ratio",
+          "missing_reason": "no_coverage"
+        },
+        "latency_median_ms": {
+          "value": 23760.691283998312,
+          "numerator": null,
+          "denominator": null,
+          "sample_size": 7,
+          "unit": "milliseconds",
+          "missing_reason": null
+        },
+        "latency_p95_ms": {
+          "value": 23864.333393998095,
+          "numerator": null,
+          "denominator": null,
+          "sample_size": 7,
+          "unit": "milliseconds",
+          "missing_reason": null
+        },
+        "tokens_per_search": {
+          "value": 226.42857142857142,
+          "numerator": null,
+          "denominator": null,
+          "sample_size": 7,
+          "unit": "tokens",
+          "missing_reason": null
+        },
+        "cost_per_search_usd": {
+          "value": 0.0002149857142857143,
+          "numerator": null,
+          "denominator": null,
+          "sample_size": 7,
+          "unit": "usd",
+          "missing_reason": null
+        }
+      },
+      "single_agent": {
+        "relevant_at_5": {
+          "value": 0.37142857142857144,
+          "numerator": 13,
+          "denominator": 35,
+          "sample_size": 35,
+          "unit": "ratio",
+          "missing_reason": null
+        },
+        "returned_precision": {
+          "value": 1.0,
+          "numerator": 13,
+          "denominator": 13,
+          "sample_size": 13,
+          "unit": "ratio",
+          "missing_reason": null
+        },
+        "hard_constraint_violation_rate": {
+          "value": 0.0,
+          "numerator": 0,
+          "denominator": 13,
+          "sample_size": 13,
+          "unit": "ratio",
+          "missing_reason": null
+        },
+        "unsupported_claim_rate": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "sample_size": 0,
+          "unit": "ratio",
+          "missing_reason": "pending_review"
+        },
+        "unknown_handling_accuracy": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "sample_size": 0,
+          "unit": "ratio",
+          "missing_reason": "no_coverage"
+        },
+        "memory_correctness": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "sample_size": 0,
+          "unit": "ratio",
+          "missing_reason": "no_coverage"
+        },
+        "abstention_accuracy": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "sample_size": 0,
+          "unit": "ratio",
+          "missing_reason": "no_coverage"
+        },
+        "latency_median_ms": {
+          "value": 33896.6428470012,
+          "numerator": null,
+          "denominator": null,
+          "sample_size": 7,
+          "unit": "milliseconds",
+          "missing_reason": null
+        },
+        "latency_p95_ms": {
+          "value": 37604.24888999842,
+          "numerator": null,
+          "denominator": null,
+          "sample_size": 7,
+          "unit": "milliseconds",
+          "missing_reason": null
+        },
+        "tokens_per_search": {
+          "value": 3918.0,
+          "numerator": null,
+          "denominator": null,
+          "sample_size": 7,
+          "unit": "tokens",
+          "missing_reason": null
+        },
+        "cost_per_search_usd": {
+          "value": 0.0050848142857142856,
+          "numerator": null,
+          "denominator": null,
+          "sample_size": 7,
+          "unit": "usd",
+          "missing_reason": null
+        }
+      },
+      "multi_agent": {
+        "relevant_at_5": {
+          "value": 0.34285714285714286,
+          "numerator": 12,
+          "denominator": 35,
+          "sample_size": 35,
+          "unit": "ratio",
+          "missing_reason": null
+        },
+        "returned_precision": {
+          "value": 1.0,
+          "numerator": 12,
+          "denominator": 12,
+          "sample_size": 12,
+          "unit": "ratio",
+          "missing_reason": null
+        },
+        "hard_constraint_violation_rate": {
+          "value": 0.0,
+          "numerator": 0,
+          "denominator": 12,
+          "sample_size": 12,
+          "unit": "ratio",
+          "missing_reason": null
+        },
+        "unsupported_claim_rate": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "sample_size": 0,
+          "unit": "ratio",
+          "missing_reason": "pending_review"
+        },
+        "unknown_handling_accuracy": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "sample_size": 0,
+          "unit": "ratio",
+          "missing_reason": "no_coverage"
+        },
+        "memory_correctness": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "sample_size": 0,
+          "unit": "ratio",
+          "missing_reason": "no_coverage"
+        },
+        "abstention_accuracy": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "sample_size": 0,
+          "unit": "ratio",
+          "missing_reason": "no_coverage"
+        },
+        "latency_median_ms": {
+          "value": 41325.39751999866,
+          "numerator": null,
+          "denominator": null,
+          "sample_size": 7,
+          "unit": "milliseconds",
+          "missing_reason": null
+        },
+        "latency_p95_ms": {
+          "value": 44676.38167599944,
+          "numerator": null,
+          "denominator": null,
+          "sample_size": 7,
+          "unit": "milliseconds",
+          "missing_reason": null
+        },
+        "tokens_per_search": {
+          "value": null,
+          "numerator": null,
+          "denominator": null,
+          "sample_size": 7,
+          "unit": "tokens",
+          "missing_reason": "incomplete_usage"
+        },
+        "cost_per_search_usd": {
+          "value": null,
+          "numerator": null,
+          "denominator": null,
+          "sample_size": 7,
+          "unit": "usd",
+          "missing_reason": "incomplete_usage"
+        }
+      }
+    }
+  },
+  "details": {
+    "dataset_file_sha256": "d4a52e270808b30367c1165b0bfe901568edc6ce7b0c47dc8a3d09ce0edf192f",
+    "expected_final_cases": 90,
+    "recorded_final_cases": 21,
+    "recorded_memory_phases": 0,
+    "split_attempts": {
+      "dev": 21
+    },
+    "split_scenarios": {
+      "dev": 22,
+      "held_out": 8
+    },
+    "claim_review_coverage": {
+      "retrieval_only": {
+        "numerator": 0,
+        "denominator": 7,
+        "value": 0.0
+      },
+      "single_agent": {
+        "numerator": 0,
+        "denominator": 7,
+        "value": 0.0
+      },
+      "multi_agent": {
+        "numerator": 0,
+        "denominator": 7,
+        "value": 0.0
+      }
+    },
+    "known_subtotals": {
+      "retrieval_only": {
+        "cost_usd_per_run": null,
+        "tokens_per_run": null
+      },
+      "single_agent": {
+        "cost_usd_per_run": null,
+        "tokens_per_run": null
+      },
+      "multi_agent": {
+        "cost_usd_per_run": 0.04572072,
+        "tokens_per_run": 47177
+      }
+    },
+    "examples": [
+      {
+        "scenario_id": "sc_001",
+        "variant": "retrieval_only",
+        "phase": "final",
+        "constraints": {
+          "allowed_work_modes": [
+            "remote"
+          ],
+          "allowed_cities": [],
+          "require_india_remote_if_remote": true,
+          "require_student_eligible": true,
+          "exclude_completed_degree_required": true,
+          "max_required_yoe": 1.0,
+          "excluded_keyword_count": 0
+        },
+        "expected": {
+          "statuses": [
+            "completed"
+          ],
+          "relevant_job_ids": [
+            "job_001",
+            "job_003",
+            "job_004",
+            "job_006",
+            "job_007"
+          ],
+          "required_review_job_ids": []
+        },
+        "observed": {
+          "status": "completed",
+          "shortlist": [
+            "job_001",
+            "job_004",
+            "job_007",
+            "job_006",
+            "job_003"
+          ],
+          "needs_review": [],
+          "rejected": [],
+          "checks_passed": 12,
+          "checks_total": 12
+        },
+        "claim_review_complete": false,
+        "gold_review_complete": false
+      },
+      {
+        "scenario_id": "sc_001",
+        "variant": "single_agent",
+        "phase": "final",
+        "constraints": {
+          "allowed_work_modes": [
+            "remote"
+          ],
+          "allowed_cities": [],
+          "require_india_remote_if_remote": true,
+          "require_student_eligible": true,
+          "exclude_completed_degree_required": true,
+          "max_required_yoe": 1.0,
+          "excluded_keyword_count": 0
+        },
+        "expected": {
+          "statuses": [
+            "completed"
+          ],
+          "relevant_job_ids": [
+            "job_001",
+            "job_003",
+            "job_004",
+            "job_006",
+            "job_007"
+          ],
+          "required_review_job_ids": []
+        },
+        "observed": {
+          "status": "completed",
+          "shortlist": [
+            "job_001",
+            "job_007",
+            "job_004",
+            "job_006",
+            "job_003"
+          ],
+          "needs_review": [],
+          "rejected": [],
+          "checks_passed": 12,
+          "checks_total": 12
+        },
+        "claim_review_complete": false,
+        "gold_review_complete": false
+      },
+      {
+        "scenario_id": "sc_001",
+        "variant": "multi_agent",
+        "phase": "final",
+        "constraints": {
+          "allowed_work_modes": [
+            "remote"
+          ],
+          "allowed_cities": [],
+          "require_india_remote_if_remote": true,
+          "require_student_eligible": true,
+          "exclude_completed_degree_required": true,
+          "max_required_yoe": 1.0,
+          "excluded_keyword_count": 0
+        },
+        "expected": {
+          "statuses": [
+            "completed"
+          ],
+          "relevant_job_ids": [
+            "job_001",
+            "job_003",
+            "job_004",
+            "job_006",
+            "job_007"
+          ],
+          "required_review_job_ids": []
+        },
+        "observed": {
+          "status": "completed",
+          "shortlist": [
+            "job_001",
+            "job_007",
+            "job_004",
+            "job_006",
+            "job_003"
+          ],
+          "needs_review": [],
+          "rejected": [],
+          "checks_passed": 12,
+          "checks_total": 12
+        },
+        "claim_review_complete": false,
+        "gold_review_complete": false
+      },
+      {
+        "scenario_id": "sc_002",
+        "variant": "retrieval_only",
+        "phase": "final",
+        "constraints": {
+          "allowed_work_modes": [
+            "onsite"
+          ],
+          "allowed_cities": [
+            "Bengaluru"
+          ],
+          "require_india_remote_if_remote": true,
+          "require_student_eligible": true,
+          "exclude_completed_degree_required": true,
+          "max_required_yoe": 1.0,
+          "excluded_keyword_count": 0
+        },
+        "expected": {
+          "statuses": [
+            "completed"
+          ],
+          "relevant_job_ids": [
+            "job_002",
+            "job_005",
+            "job_008"
+          ],
+          "required_review_job_ids": []
+        },
+        "observed": {
+          "status": "completed",
+          "shortlist": [
+            "job_002",
+            "job_005",
+            "job_008"
+          ],
+          "needs_review": [],
+          "rejected": [],
+          "checks_passed": 12,
+          "checks_total": 12
+        },
+        "claim_review_complete": false,
+        "gold_review_complete": false
+      },
+      {
+        "scenario_id": "sc_002",
+        "variant": "single_agent",
+        "phase": "final",
+        "constraints": {
+          "allowed_work_modes": [
+            "onsite"
+          ],
+          "allowed_cities": [
+            "Bengaluru"
+          ],
+          "require_india_remote_if_remote": true,
+          "require_student_eligible": true,
+          "exclude_completed_degree_required": true,
+          "max_required_yoe": 1.0,
+          "excluded_keyword_count": 0
+        },
+        "expected": {
+          "statuses": [
+            "completed"
+          ],
+          "relevant_job_ids": [
+            "job_002",
+            "job_005",
+            "job_008"
+          ],
+          "required_review_job_ids": []
+        },
+        "observed": {
+          "status": "completed",
+          "shortlist": [
+            "job_002",
+            "job_005",
+            "job_008"
+          ],
+          "needs_review": [],
+          "rejected": [],
+          "checks_passed": 12,
+          "checks_total": 12
+        },
+        "claim_review_complete": false,
+        "gold_review_complete": false
+      },
+      {
+        "scenario_id": "sc_002",
+        "variant": "multi_agent",
+        "phase": "final",
+        "constraints": {
+          "allowed_work_modes": [
+            "onsite"
+          ],
+          "allowed_cities": [
+            "Bengaluru"
+          ],
+          "require_india_remote_if_remote": true,
+          "require_student_eligible": true,
+          "exclude_completed_degree_required": true,
+          "max_required_yoe": 1.0,
+          "excluded_keyword_count": 0
+        },
+        "expected": {
+          "statuses": [
+            "completed"
+          ],
+          "relevant_job_ids": [
+            "job_002",
+            "job_005",
+            "job_008"
+          ],
+          "required_review_job_ids": []
+        },
+        "observed": {
+          "status": "completed",
+          "shortlist": [
+            "job_005",
+            "job_002",
+            "job_008"
+          ],
+          "needs_review": [],
+          "rejected": [],
+          "checks_passed": 12,
+          "checks_total": 12
+        },
+        "claim_review_complete": false,
+        "gold_review_complete": false
+      },
+      {
+        "scenario_id": "sc_003",
+        "variant": "retrieval_only",
+        "phase": "final",
+        "constraints": {
+          "allowed_work_modes": [
+            "remote",
+            "onsite"
+          ],
+          "allowed_cities": [
+            "Bengaluru"
+          ],
+          "require_india_remote_if_remote": true,
+          "require_student_eligible": true,
+          "exclude_completed_degree_required": true,
+          "max_required_yoe": 0.0,
+          "excluded_keyword_count": 0
+        },
+        "expected": {
+          "statuses": [
+            "completed"
+          ],
+          "relevant_job_ids": [
+            "job_001"
+          ],
+          "required_review_job_ids": []
+        },
+        "observed": {
+          "status": "completed",
+          "shortlist": [
+            "job_001"
+          ],
+          "needs_review": [],
+          "rejected": [
+            "job_013"
+          ],
+          "checks_passed": 12,
+          "checks_total": 12
+        },
+        "claim_review_complete": false,
+        "gold_review_complete": false
+      },
+      {
+        "scenario_id": "sc_003",
+        "variant": "single_agent",
+        "phase": "final",
+        "constraints": {
+          "allowed_work_modes": [
+            "remote",
+            "onsite"
+          ],
+          "allowed_cities": [
+            "Bengaluru"
+          ],
+          "require_india_remote_if_remote": true,
+          "require_student_eligible": true,
+          "exclude_completed_degree_required": true,
+          "max_required_yoe": 0.0,
+          "excluded_keyword_count": 0
+        },
+        "expected": {
+          "statuses": [
+            "completed"
+          ],
+          "relevant_job_ids": [
+            "job_001"
+          ],
+          "required_review_job_ids": []
+        },
+        "observed": {
+          "status": "completed",
+          "shortlist": [
+            "job_001"
+          ],
+          "needs_review": [],
+          "rejected": [
+            "job_013"
+          ],
+          "checks_passed": 12,
+          "checks_total": 12
+        },
+        "claim_review_complete": false,
+        "gold_review_complete": false
+      },
+      {
+        "scenario_id": "sc_003",
+        "variant": "multi_agent",
+        "phase": "final",
+        "constraints": {
+          "allowed_work_modes": [
+            "remote",
+            "onsite"
+          ],
+          "allowed_cities": [
+            "Bengaluru"
+          ],
+          "require_india_remote_if_remote": true,
+          "require_student_eligible": true,
+          "exclude_completed_degree_required": true,
+          "max_required_yoe": 0.0,
+          "excluded_keyword_count": 0
+        },
+        "expected": {
+          "statuses": [
+            "completed"
+          ],
+          "relevant_job_ids": [
+            "job_001"
+          ],
+          "required_review_job_ids": []
+        },
+        "observed": {
+          "status": "completed",
+          "shortlist": [
+            "job_001"
+          ],
+          "needs_review": [],
+          "rejected": [
+            "job_013"
+          ],
+          "checks_passed": 12,
+          "checks_total": 12
+        },
+        "claim_review_complete": false,
+        "gold_review_complete": false
+      },
+      {
+        "scenario_id": "sc_004",
+        "variant": "retrieval_only",
+        "phase": "final",
+        "constraints": {
+          "allowed_work_modes": [
+            "remote",
+            "onsite"
+          ],
+          "allowed_cities": [
+            "Bengaluru"
+          ],
+          "require_india_remote_if_remote": true,
+          "require_student_eligible": true,
+          "exclude_completed_degree_required": true,
+          "max_required_yoe": 1.0,
+          "excluded_keyword_count": 0
+        },
+        "expected": {
+          "statuses": [
+            "completed"
+          ],
+          "relevant_job_ids": [
+            "job_001"
+          ],
+          "required_review_job_ids": []
+        },
+        "observed": {
+          "status": "completed",
+          "shortlist": [
+            "job_001"
+          ],
+          "needs_review": [],
+          "rejected": [
+            "job_015",
+            "job_013",
+            "job_014",
+            "job_016"
+          ],
+          "checks_passed": 12,
+          "checks_total": 12
+        },
+        "claim_review_complete": false,
+        "gold_review_complete": false
+      },
+      {
+        "scenario_id": "sc_004",
+        "variant": "single_agent",
+        "phase": "final",
+        "constraints": {
+          "allowed_work_modes": [
+            "remote",
+            "onsite"
+          ],
+          "allowed_cities": [
+            "Bengaluru"
+          ],
+          "require_india_remote_if_remote": true,
+          "require_student_eligible": true,
+          "exclude_completed_degree_required": true,
+          "max_required_yoe": 1.0,
+          "excluded_keyword_count": 0
+        },
+        "expected": {
+          "statuses": [
+            "completed"
+          ],
+          "relevant_job_ids": [
+            "job_001"
+          ],
+          "required_review_job_ids": []
+        },
+        "observed": {
+          "status": "completed",
+          "shortlist": [
+            "job_001"
+          ],
+          "needs_review": [],
+          "rejected": [
+            "job_015",
+            "job_013",
+            "job_014",
+            "job_016"
+          ],
+          "checks_passed": 12,
+          "checks_total": 12
+        },
+        "claim_review_complete": false,
+        "gold_review_complete": false
+      },
+      {
+        "scenario_id": "sc_004",
+        "variant": "multi_agent",
+        "phase": "final",
+        "constraints": {
+          "allowed_work_modes": [
+            "remote",
+            "onsite"
+          ],
+          "allowed_cities": [
+            "Bengaluru"
+          ],
+          "require_india_remote_if_remote": true,
+          "require_student_eligible": true,
+          "exclude_completed_degree_required": true,
+          "max_required_yoe": 1.0,
+          "excluded_keyword_count": 0
+        },
+        "expected": {
+          "statuses": [
+            "completed"
+          ],
+          "relevant_job_ids": [
+            "job_001"
+          ],
+          "required_review_job_ids": []
+        },
+        "observed": {
+          "status": "completed",
+          "shortlist": [
+            "job_001"
+          ],
+          "needs_review": [],
+          "rejected": [
+            "job_015",
+            "job_013",
+            "job_014",
+            "job_016"
+          ],
+          "checks_passed": 12,
+          "checks_total": 12
+        },
+        "claim_review_complete": false,
+        "gold_review_complete": false
+      },
+      {
+        "scenario_id": "sc_005",
+        "variant": "retrieval_only",
+        "phase": "final",
+        "constraints": {
+          "allowed_work_modes": [
+            "remote",
+            "onsite"
+          ],
+          "allowed_cities": [
+            "Bengaluru"
+          ],
+          "require_india_remote_if_remote": true,
+          "require_student_eligible": true,
+          "exclude_completed_degree_required": true,
+          "max_required_yoe": 1.0,
+          "excluded_keyword_count": 0
+        },
+        "expected": {
+          "statuses": [
+            "completed"
+          ],
+          "relevant_job_ids": [
+            "job_003"
+          ],
+          "required_review_job_ids": []
+        },
+        "observed": {
+          "status": "completed",
+          "shortlist": [
+            "job_003"
+          ],
+          "needs_review": [],
+          "rejected": [
+            "job_017",
+            "job_019"
+          ],
+          "checks_passed": 12,
+          "checks_total": 12
+        },
+        "claim_review_complete": false,
+        "gold_review_complete": false
+      },
+      {
+        "scenario_id": "sc_005",
+        "variant": "single_agent",
+        "phase": "final",
+        "constraints": {
+          "allowed_work_modes": [
+            "remote",
+            "onsite"
+          ],
+          "allowed_cities": [
+            "Bengaluru"
+          ],
+          "require_india_remote_if_remote": true,
+          "require_student_eligible": true,
+          "exclude_completed_degree_required": true,
+          "max_required_yoe": 1.0,
+          "excluded_keyword_count": 0
+        },
+        "expected": {
+          "statuses": [
+            "completed"
+          ],
+          "relevant_job_ids": [
+            "job_003"
+          ],
+          "required_review_job_ids": []
+        },
+        "observed": {
+          "status": "completed",
+          "shortlist": [
+            "job_003"
+          ],
+          "needs_review": [],
+          "rejected": [
+            "job_017",
+            "job_019"
+          ],
+          "checks_passed": 12,
+          "checks_total": 12
+        },
+        "claim_review_complete": false,
+        "gold_review_complete": false
+      },
+      {
+        "scenario_id": "sc_005",
+        "variant": "multi_agent",
+        "phase": "final",
+        "constraints": {
+          "allowed_work_modes": [
+            "remote",
+            "onsite"
+          ],
+          "allowed_cities": [
+            "Bengaluru"
+          ],
+          "require_india_remote_if_remote": true,
+          "require_student_eligible": true,
+          "exclude_completed_degree_required": true,
+          "max_required_yoe": 1.0,
+          "excluded_keyword_count": 0
+        },
+        "expected": {
+          "statuses": [
+            "completed"
+          ],
+          "relevant_job_ids": [
+            "job_003"
+          ],
+          "required_review_job_ids": []
+        },
+        "observed": {
+          "status": "completed",
+          "shortlist": [
+            "job_003"
+          ],
+          "needs_review": [],
+          "rejected": [
+            "job_017",
+            "job_019"
+          ],
+          "checks_passed": 12,
+          "checks_total": 12
+        },
+        "claim_review_complete": false,
+        "gold_review_complete": false
+      },
+      {
+        "scenario_id": "sc_006",
+        "variant": "retrieval_only",
+        "phase": "final",
+        "constraints": {
+          "allowed_work_modes": [
+            "remote",
+            "onsite"
+          ],
+          "allowed_cities": [
+            "Bengaluru"
+          ],
+          "require_india_remote_if_remote": true,
+          "require_student_eligible": true,
+          "exclude_completed_degree_required": true,
+          "max_required_yoe": 1.0,
+          "excluded_keyword_count": 0
+        },
+        "expected": {
+          "statuses": [
+            "completed"
+          ],
+          "relevant_job_ids": [
+            "job_004"
+          ],
+          "required_review_job_ids": []
+        },
+        "observed": {
+          "status": "completed",
+          "shortlist": [
+            "job_004"
+          ],
+          "needs_review": [],
+          "rejected": [
+            "job_020",
+            "job_018"
+          ],
+          "checks_passed": 12,
+          "checks_total": 12
+        },
+        "claim_review_complete": false,
+        "gold_review_complete": false
+      },
+      {
+        "scenario_id": "sc_006",
+        "variant": "single_agent",
+        "phase": "final",
+        "constraints": {
+          "allowed_work_modes": [
+            "remote",
+            "onsite"
+          ],
+          "allowed_cities": [
+            "Bengaluru"
+          ],
+          "require_india_remote_if_remote": true,
+          "require_student_eligible": true,
+          "exclude_completed_degree_required": true,
+          "max_required_yoe": 1.0,
+          "excluded_keyword_count": 0
+        },
+        "expected": {
+          "statuses": [
+            "completed"
+          ],
+          "relevant_job_ids": [
+            "job_004"
+          ],
+          "required_review_job_ids": []
+        },
+        "observed": {
+          "status": "completed",
+          "shortlist": [
+            "job_004"
+          ],
+          "needs_review": [],
+          "rejected": [
+            "job_020",
+            "job_018"
+          ],
+          "checks_passed": 12,
+          "checks_total": 12
+        },
+        "claim_review_complete": false,
+        "gold_review_complete": false
+      },
+      {
+        "scenario_id": "sc_006",
+        "variant": "multi_agent",
+        "phase": "final",
+        "constraints": {
+          "allowed_work_modes": [
+            "remote",
+            "onsite"
+          ],
+          "allowed_cities": [
+            "Bengaluru"
+          ],
+          "require_india_remote_if_remote": true,
+          "require_student_eligible": true,
+          "exclude_completed_degree_required": true,
+          "max_required_yoe": 1.0,
+          "excluded_keyword_count": 0
+        },
+        "expected": {
+          "statuses": [
+            "completed"
+          ],
+          "relevant_job_ids": [
+            "job_004"
+          ],
+          "required_review_job_ids": []
+        },
+        "observed": {
+          "status": "completed",
+          "shortlist": [
+            "job_004"
+          ],
+          "needs_review": [],
+          "rejected": [
+            "job_020",
+            "job_018"
+          ],
+          "checks_passed": 12,
+          "checks_total": 12
+        },
+        "claim_review_complete": false,
+        "gold_review_complete": false
+      }
+    ],
+    "failure_case": {
+      "recorded_failures": [
+        {
+          "category": "http_error",
+          "http_status": 503,
+          "api_status": "UNAVAILABLE",
+          "usage_available": false
+        }
+      ],
+      "stop_reason": "CostAccountingError",
+      "application_repair": "Failure accounting preserves safe provider diagnostics and unsettled reservations.",
+      "provider_availability": "Provider availability requires separate verification."
+    },
+    "caveats": [
+      "Provisional results with pending human review.",
+      "A saved run may be partial. Unmeasured values are not zero.",
+      "Configuration identity was not recorded in the source."
+    ]
+  }
+}

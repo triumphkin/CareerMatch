@@ -1,0 +1,58 @@
+{
+  "contract": "ProfileView",
+  "description": "Fictional F01 transport example. No provider was called; not evaluation evidence or production content.",
+  "fixture_only": true,
+  "payload": {
+    "evidence": [
+      {
+        "evidence_id": "ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_001",
+        "profile_id": "profile_fixture_001",
+        "skill": "Python",
+        "source_excerpt": "Built a Python search project for a fictional college club.",
+        "source_id": "resume_text",
+        "source_type": "artifact_excerpt",
+        "verification_status": "project_backed"
+      },
+      {
+        "evidence_id": "ev_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "profile_id": "profile_fixture_001",
+        "skill": "Multi-agent AI",
+        "source_excerpt": "I studied Multi-agent AI; this is self-reported, not independently verified.",
+        "source_id": "user_statement_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "source_type": "user_statement",
+        "verification_status": "self_reported"
+      }
+    ],
+    "extraction_operation_id": null,
+    "is_confirmed": true,
+    "name": "Asha Example — काल्पनिक छात्र 🧪",
+    "origin": "sample",
+    "preferences": {
+      "hard_constraints": {
+        "allowed_cities": [],
+        "allowed_work_modes": [
+          "remote"
+        ],
+        "exclude_completed_degree_required": true,
+        "excluded_keywords": [],
+        "max_required_yoe": 1.0,
+        "require_india_remote_if_remote": true,
+        "require_student_eligible": true
+      },
+      "profile_id": "profile_fixture_001",
+      "soft_preferences": {
+        "prefer_startup": false,
+        "preferred_skills": [
+          "Python"
+        ],
+        "target_roles": [
+          "AI intern"
+        ]
+      },
+      "updated_at": "2026-12-10T10:00:00Z",
+      "version": 1
+    },
+    "profile_id": "profile_fixture_001",
+    "profile_version": 2
+  }
+}

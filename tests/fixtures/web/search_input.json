@@ -1,0 +1,14 @@
+{
+  "contract": "SearchTaskInput",
+  "description": "Fictional F01 transport example. No provider was called; not evaluation evidence or production content.",
+  "fixture_only": true,
+  "payload": {
+    "expected_preference_version": 1,
+    "expected_profile_version": 2,
+    "profile_id": "profile_fixture_001",
+    "source_mode": "synthetic",
+    "system_variant": "multi_agent",
+    "timeout_seconds": 120.0,
+    "user_query": "Find fictional Python internships"
+  }
+}

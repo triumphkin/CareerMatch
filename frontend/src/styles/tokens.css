@@ -1,0 +1,45 @@
+:root {
+  color-scheme: light;
+  --color-background: #ffffff;
+  --color-surface: #f7f8f3;
+  --color-surface-raised: #eff2e7;
+  --color-text: #121510;
+  --color-muted: #535c50;
+  --color-accent: #4b5a29;
+  --color-accent-hover: #34431b;
+  --color-active: #e8eddc;
+  --color-border: #78816b;
+  --color-divider: #dce1d2;
+  --color-focus: #546d23;
+  --color-selection: #d9e9b6;
+  --serif: "Times New Roman", "Liberation Serif", Times, serif;
+  --font-body: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-code: ui-monospace, "Cascadia Code", "DejaVu Sans Mono", monospace;
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --radius-control: .65rem;
+  --content-width: 80rem;
+}
+
+@media (forced-colors: active) {
+  :root {
+    --color-background: Canvas;
+    --color-surface: Canvas;
+    --color-surface-raised: Canvas;
+    --color-text: CanvasText;
+    --color-muted: CanvasText;
+    --color-accent: LinkText;
+    --color-accent-hover: LinkText;
+    --color-active: Canvas;
+    --color-border: ButtonText;
+    --color-divider: CanvasText;
+    --color-focus: Highlight;
+    --color-selection: Highlight;
+  }
+}

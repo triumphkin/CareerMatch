@@ -1,0 +1,464 @@
+{
+  "version": 1,
+  "source_sha256": "0579c86198c220f1fbf3f8c1d56bffa82eb0b167dbace0e924fd43f981ee68e3",
+  "payload_sha256": "5cdb9b088ef623d613ed8f1deabaabbbcf3b32e4a09491b08fb932c903a94ff0",
+  "mode": "illustrative",
+  "label": "Illustrative walkthrough · Synthetic listings",
+  "origin": "Authored fictional F01 transport example. No provider execution was recorded.",
+  "replay": {
+    "scenario_slug": "fictional-python-intern",
+    "title": "Illustrative fictional workflow",
+    "contains_personal_data": false,
+    "approved_for_publication": true,
+    "result": {
+      "task_id": "task_fixture_001",
+      "run_id": "run_fixture_001",
+      "profile_id": "profile_fixture_001",
+      "profile_version": 2,
+      "preference_version": 1,
+      "query": "Find fictional Python internships",
+      "system_variant": "multi_agent",
+      "status": "completed",
+      "shortlist": [
+        {
+          "job_id": "job_001",
+          "title": "Fictional Python internship",
+          "company": "Example Labs — काल्पनिक",
+          "source_url": "https://example.invalid/jobs/1",
+          "captured_at": "2026-12-10T10:00:00Z",
+          "decision": "accept",
+          "supported_matches": [
+            {
+              "requirement": "Python",
+              "candidate_evidence_ids": [
+                "ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_001"
+              ],
+              "job_excerpt_ids": [
+                "job_001_ex_02"
+              ],
+              "explanation": "The fictional candidate describes a Python project; no external verification is claimed.",
+              "is_self_reported_only": false
+            }
+          ],
+          "gaps": [],
+          "unknowns": [],
+          "constraint_checks": [
+            {
+              "field": "listing_status",
+              "result": "pass",
+              "reason": "Fictional deterministic gate passes.",
+              "source_excerpt_ids": [
+                "job_001_ex_01"
+              ]
+            },
+            {
+              "field": "work_mode_and_location",
+              "result": "pass",
+              "reason": "Fictional deterministic gate passes.",
+              "source_excerpt_ids": [
+                "job_001_ex_01"
+              ]
+            },
+            {
+              "field": "student_eligibility",
+              "result": "pass",
+              "reason": "Fictional deterministic gate passes.",
+              "source_excerpt_ids": [
+                "job_001_ex_03"
+              ]
+            },
+            {
+              "field": "experience_limit",
+              "result": "pass",
+              "reason": "Fictional deterministic gate passes.",
+              "source_excerpt_ids": [
+                "job_001_ex_04"
+              ]
+            },
+            {
+              "field": "internal_consistency",
+              "result": "pass",
+              "reason": "Fictional deterministic gate passes.",
+              "source_excerpt_ids": [
+                "job_001_ex_01"
+              ]
+            }
+          ],
+          "internal_rank_score": 0.5
+        }
+      ],
+      "needs_review_list": [
+        {
+          "job_id": "job_002",
+          "title": "Fictional Python internship",
+          "company": "Example Labs — काल्पनिक",
+          "source_url": "https://example.invalid/jobs/2",
+          "captured_at": "2026-12-10T10:00:00Z",
+          "decision": "needs_review",
+          "supported_matches": [
+            {
+              "requirement": "Python",
+              "candidate_evidence_ids": [
+                "ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_001"
+              ],
+              "job_excerpt_ids": [
+                "job_002_ex_02"
+              ],
+              "explanation": "The fictional candidate describes a Python project; no external verification is claimed.",
+              "is_self_reported_only": false
+            }
+          ],
+          "gaps": [],
+          "unknowns": [
+            "Student eligibility needs review."
+          ],
+          "constraint_checks": [
+            {
+              "field": "listing_status",
+              "result": "pass",
+              "reason": "Fictional deterministic gate passes.",
+              "source_excerpt_ids": [
+                "job_002_ex_01"
+              ]
+            },
+            {
+              "field": "work_mode_and_location",
+              "result": "pass",
+              "reason": "Fictional deterministic gate passes.",
+              "source_excerpt_ids": [
+                "job_002_ex_01"
+              ]
+            },
+            {
+              "field": "student_eligibility",
+              "result": "unknown",
+              "reason": "Student eligibility is not established.",
+              "source_excerpt_ids": [
+                "job_002_ex_03"
+              ]
+            },
+            {
+              "field": "experience_limit",
+              "result": "pass",
+              "reason": "Fictional deterministic gate passes.",
+              "source_excerpt_ids": [
+                "job_002_ex_04"
+              ]
+            },
+            {
+              "field": "internal_consistency",
+              "result": "pass",
+              "reason": "Fictional deterministic gate passes.",
+              "source_excerpt_ids": [
+                "job_002_ex_01"
+              ]
+            }
+          ],
+          "internal_rank_score": 0.5
+        }
+      ],
+      "rejected_counterfactuals": [
+        {
+          "job_id": "job_003",
+          "title": "Fictional Python internship",
+          "company": "Example Labs — काल्पनिक",
+          "similarity_score": 0.6,
+          "failed_constraints": [
+            {
+              "field": "experience_limit",
+              "result": "fail",
+              "reason": "Three years exceeds the one-year cap.",
+              "source_excerpt_ids": [
+                "job_003_ex_04"
+              ]
+            }
+          ],
+          "rejection_summary": "The fictional role requires too much experience."
+        }
+      ],
+      "latency_ms": 0.0,
+      "total_tokens": 0,
+      "estimated_cost_usd": 0.0,
+      "used_mock_fallback": true,
+      "created_at": "2026-12-10T10:00:00Z",
+      "usage_complete": true,
+      "provenance": {
+        "source_mode": "synthetic",
+        "execution_mode": "illustrative",
+        "model_ids": [],
+        "used_mock_fallback": true,
+        "recording_id": null,
+        "recorded_at": null
+      }
+    },
+    "evidence": {
+      "run_id": "run_fixture_001",
+      "profile_id": "profile_fixture_001",
+      "profile_version": 2,
+      "preference_version": 1,
+      "corpus_sha256": "b05e2b0a6911aa85b53d61bb3d4d33ba138bcab7d0a95661348dbfeee49650f3",
+      "candidate_content_sha256": "e149e069f25e0f424066958a7de20c62422d86436d0b6b04865b3804b9f40092",
+      "captured_at": "2026-12-10T10:00:00Z",
+      "provenance": {
+        "source_mode": "synthetic",
+        "execution_mode": "illustrative",
+        "model_ids": [],
+        "used_mock_fallback": true,
+        "recording_id": null,
+        "recorded_at": null
+      },
+      "candidate_evidence": {
+        "ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_001": {
+          "evidence_id": "ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_001",
+          "profile_id": "profile_fixture_001",
+          "skill": "Python",
+          "source_type": "artifact_excerpt",
+          "source_excerpt": "Built a Python search project for a fictional college club.",
+          "source_id": "resume_text",
+          "verification_status": "project_backed"
+        },
+        "ev_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb": {
+          "evidence_id": "ev_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "profile_id": "profile_fixture_001",
+          "skill": "Multi-agent AI",
+          "source_type": "user_statement",
+          "source_excerpt": "I studied Multi-agent AI; this is self-reported, not independently verified.",
+          "source_id": "user_statement_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "verification_status": "self_reported"
+        }
+      },
+      "jobs": {
+        "job_001": {
+          "job_id": "job_001",
+          "title": "Fictional Python internship",
+          "company": "Example Labs — काल्पनिक",
+          "source_url": "https://example.invalid/jobs/1",
+          "captured_at": "2026-12-10T10:00:00Z",
+          "content_sha256": "e50b597fcdcbfc9a97d72d5239279368ab186dc8a849a10bc585129ff2468307",
+          "source_status": "active",
+          "norm_work_mode": "remote",
+          "norm_remote_region": "india_eligible",
+          "norm_cities": [],
+          "norm_student_eligible": true,
+          "norm_degree_completed_required": false,
+          "norm_min_yoe": 0.0,
+          "constraint_checks": [
+            {
+              "field": "listing_status",
+              "result": "pass",
+              "reason": "Fictional deterministic gate passes.",
+              "source_excerpt_ids": [
+                "job_001_ex_01"
+              ]
+            },
+            {
+              "field": "work_mode_and_location",
+              "result": "pass",
+              "reason": "Fictional deterministic gate passes.",
+              "source_excerpt_ids": [
+                "job_001_ex_01"
+              ]
+            },
+            {
+              "field": "student_eligibility",
+              "result": "pass",
+              "reason": "Fictional deterministic gate passes.",
+              "source_excerpt_ids": [
+                "job_001_ex_03"
+              ]
+            },
+            {
+              "field": "experience_limit",
+              "result": "pass",
+              "reason": "Fictional deterministic gate passes.",
+              "source_excerpt_ids": [
+                "job_001_ex_04"
+              ]
+            },
+            {
+              "field": "internal_consistency",
+              "result": "pass",
+              "reason": "Fictional deterministic gate passes.",
+              "source_excerpt_ids": [
+                "job_001_ex_01"
+              ]
+            }
+          ],
+          "excerpts": {
+            "job_001_ex_01": "This fictional listing accepts remote applicants based in India.",
+            "job_001_ex_02": "Required skill: Python. <script>alert(\"inert listing\")</script>",
+            "job_001_ex_03": "Current students may apply; completed degree is not required.",
+            "job_001_ex_04": "Required experience: zero years."
+          }
+        },
+        "job_002": {
+          "job_id": "job_002",
+          "title": "Fictional Python internship",
+          "company": "Example Labs — काल्पनिक",
+          "source_url": "https://example.invalid/jobs/2",
+          "captured_at": "2026-12-10T10:00:00Z",
+          "content_sha256": "6e5b7cc8a1ae822b3d705f55bea4cc64697b392f705494f10f2478bbe61e30a2",
+          "source_status": "active",
+          "norm_work_mode": "remote",
+          "norm_remote_region": "india_eligible",
+          "norm_cities": [],
+          "norm_student_eligible": null,
+          "norm_degree_completed_required": false,
+          "norm_min_yoe": 0.0,
+          "constraint_checks": [
+            {
+              "field": "listing_status",
+              "result": "pass",
+              "reason": "Fictional deterministic gate passes.",
+              "source_excerpt_ids": [
+                "job_002_ex_01"
+              ]
+            },
+            {
+              "field": "work_mode_and_location",
+              "result": "pass",
+              "reason": "Fictional deterministic gate passes.",
+              "source_excerpt_ids": [
+                "job_002_ex_01"
+              ]
+            },
+            {
+              "field": "student_eligibility",
+              "result": "unknown",
+              "reason": "Student eligibility is not established.",
+              "source_excerpt_ids": [
+                "job_002_ex_03"
+              ]
+            },
+            {
+              "field": "experience_limit",
+              "result": "pass",
+              "reason": "Fictional deterministic gate passes.",
+              "source_excerpt_ids": [
+                "job_002_ex_04"
+              ]
+            },
+            {
+              "field": "internal_consistency",
+              "result": "pass",
+              "reason": "Fictional deterministic gate passes.",
+              "source_excerpt_ids": [
+                "job_002_ex_01"
+              ]
+            }
+          ],
+          "excerpts": {
+            "job_002_ex_01": "This fictional listing accepts remote applicants based in India.",
+            "job_002_ex_02": "Required skill: Python. <script>alert(\"inert listing\")</script>",
+            "job_002_ex_03": "Student eligibility is not specified.",
+            "job_002_ex_04": "Required experience: zero years."
+          }
+        },
+        "job_003": {
+          "job_id": "job_003",
+          "title": "Fictional Python internship",
+          "company": "Example Labs — काल्पनिक",
+          "source_url": "https://example.invalid/jobs/3",
+          "captured_at": "2026-12-10T10:00:00Z",
+          "content_sha256": "7de2c9eb423d7db985314885236a95fe5370464262f013230ff13338f4e987cd",
+          "source_status": "active",
+          "norm_work_mode": "remote",
+          "norm_remote_region": "india_eligible",
+          "norm_cities": [],
+          "norm_student_eligible": true,
+          "norm_degree_completed_required": false,
+          "norm_min_yoe": 3.0,
+          "constraint_checks": [
+            {
+              "field": "listing_status",
+              "result": "pass",
+              "reason": "Fictional deterministic gate passes.",
+              "source_excerpt_ids": [
+                "job_003_ex_01"
+              ]
+            },
+            {
+              "field": "work_mode_and_location",
+              "result": "pass",
+              "reason": "Fictional deterministic gate passes.",
+              "source_excerpt_ids": [
+                "job_003_ex_01"
+              ]
+            },
+            {
+              "field": "student_eligibility",
+              "result": "pass",
+              "reason": "Fictional deterministic gate passes.",
+              "source_excerpt_ids": [
+                "job_003_ex_03"
+              ]
+            },
+            {
+              "field": "experience_limit",
+              "result": "fail",
+              "reason": "Three years exceeds the one-year cap.",
+              "source_excerpt_ids": [
+                "job_003_ex_04"
+              ]
+            },
+            {
+              "field": "internal_consistency",
+              "result": "pass",
+              "reason": "Fictional deterministic gate passes.",
+              "source_excerpt_ids": [
+                "job_003_ex_01"
+              ]
+            }
+          ],
+          "excerpts": {
+            "job_003_ex_01": "This fictional listing accepts remote applicants based in India.",
+            "job_003_ex_02": "Required skill: Python. <script>alert(\"inert listing\")</script>",
+            "job_003_ex_03": "Current students may apply; completed degree is not required.",
+            "job_003_ex_04": "Required experience: three years."
+          }
+        }
+      },
+      "unavailable_references": []
+    },
+    "events": [
+      {
+        "contract_version": 1,
+        "task_id": "task_fixture_001",
+        "run_id": "run_fixture_001",
+        "seq": 1,
+        "stage": "queued",
+        "attempt": 0,
+        "kind": "task_queued",
+        "occurred_at": "2026-12-10T10:00:00Z",
+        "duration_ms": 0.0,
+        "summary": {
+          "candidate_count": 0,
+          "correction_count": null,
+          "model_calls": null,
+          "usage_complete": null,
+          "gate_outcomes": [],
+          "reason_code": null
+        }
+      },
+      {
+        "contract_version": 1,
+        "task_id": "task_fixture_001",
+        "run_id": "run_fixture_001",
+        "seq": 3,
+        "stage": "matching",
+        "attempt": 0,
+        "kind": "stage_started",
+        "occurred_at": "2026-12-10T10:00:01Z",
+        "duration_ms": 0.0,
+        "summary": {
+          "candidate_count": 3,
+          "correction_count": null,
+          "model_calls": null,
+          "usage_complete": null,
+          "gate_outcomes": [],
+          "reason_code": null
+        }
+      }
+    ]
+  }
+}

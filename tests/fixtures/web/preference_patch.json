@@ -1,0 +1,15 @@
+{
+  "contract": "PreferencePatch",
+  "description": "Fictional F01 transport example. No provider was called; not evaluation evidence or production content.",
+  "fixture_only": true,
+  "payload": {
+    "expected_version": 1,
+    "reason": "Change soft role interest",
+    "soft_preferences": {
+      "prefer_startup": false,
+      "target_roles": [
+        "Backend intern"
+      ]
+    }
+  }
+}

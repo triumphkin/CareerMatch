@@ -1,0 +1,1381 @@
+{
+  "core_models": {
+    "ConstraintCheckItem": {
+      "$defs": {
+        "TriState": {
+          "enum": [
+            "pass",
+            "fail",
+            "unknown"
+          ],
+          "title": "TriState",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "result": {
+          "$ref": "#/$defs/TriState"
+        },
+        "source_excerpt_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Excerpt Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "field",
+        "result",
+        "reason",
+        "source_excerpt_ids"
+      ],
+      "title": "ConstraintCheckItem",
+      "type": "object"
+    },
+    "DiscoveryQueryPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "fallback_broad_query": {
+          "title": "Fallback Broad Query",
+          "type": "string"
+        },
+        "primary_query": {
+          "title": "Primary Query",
+          "type": "string"
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        }
+      },
+      "required": [
+        "primary_query",
+        "fallback_broad_query",
+        "rationale"
+      ],
+      "title": "DiscoveryQueryPlan",
+      "type": "object"
+    },
+    "EvidenceRecord": {
+      "$defs": {
+        "EvidenceSourceType": {
+          "enum": [
+            "resume_statement",
+            "user_statement",
+            "artifact_excerpt",
+            "not_established"
+          ],
+          "title": "EvidenceSourceType",
+          "type": "string"
+        },
+        "VerificationStatus": {
+          "enum": [
+            "project_backed",
+            "resume_claimed",
+            "self_reported"
+          ],
+          "title": "VerificationStatus",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "evidence_id": {
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "profile_id": {
+          "title": "Profile Id",
+          "type": "string"
+        },
+        "skill": {
+          "title": "Skill",
+          "type": "string"
+        },
+        "source_excerpt": {
+          "title": "Source Excerpt",
+          "type": "string"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "source_type": {
+          "$ref": "#/$defs/EvidenceSourceType"
+        },
+        "verification_status": {
+          "$ref": "#/$defs/VerificationStatus"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "profile_id",
+        "skill",
+        "source_type",
+        "source_excerpt",
+        "source_id",
+        "verification_status"
+      ],
+      "title": "EvidenceRecord",
+      "type": "object"
+    },
+    "HardConstraints": {
+      "$defs": {
+        "WorkMode": {
+          "enum": [
+            "remote",
+            "hybrid",
+            "onsite",
+            "unknown"
+          ],
+          "title": "WorkMode",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "allowed_cities": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Allowed Cities",
+          "type": "array"
+        },
+        "allowed_work_modes": {
+          "items": {
+            "$ref": "#/$defs/WorkMode"
+          },
+          "title": "Allowed Work Modes",
+          "type": "array"
+        },
+        "exclude_completed_degree_required": {
+          "default": true,
+          "title": "Exclude Completed Degree Required",
+          "type": "boolean"
+        },
+        "excluded_keywords": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Excluded Keywords",
+          "type": "array"
+        },
+        "max_required_yoe": {
+          "default": 1.0,
+          "minimum": 0,
+          "title": "Max Required Yoe",
+          "type": "number"
+        },
+        "require_india_remote_if_remote": {
+          "default": true,
+          "title": "Require India Remote If Remote",
+          "type": "boolean"
+        },
+        "require_student_eligible": {
+          "default": true,
+          "title": "Require Student Eligible",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "allowed_work_modes",
+        "allowed_cities"
+      ],
+      "title": "HardConstraints",
+      "type": "object"
+    },
+    "JobMatchAssessment": {
+      "$defs": {
+        "ConstraintCheckItem": {
+          "additionalProperties": false,
+          "properties": {
+            "field": {
+              "title": "Field",
+              "type": "string"
+            },
+            "reason": {
+              "title": "Reason",
+              "type": "string"
+            },
+            "result": {
+              "$ref": "#/$defs/TriState"
+            },
+            "source_excerpt_ids": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Source Excerpt Ids",
+              "type": "array"
+            }
+          },
+          "required": [
+            "field",
+            "result",
+            "reason",
+            "source_excerpt_ids"
+          ],
+          "title": "ConstraintCheckItem",
+          "type": "object"
+        },
+        "DecisionType": {
+          "enum": [
+            "accept",
+            "needs_review",
+            "reject",
+            "revise"
+          ],
+          "title": "DecisionType",
+          "type": "string"
+        },
+        "SupportedMatchItem": {
+          "additionalProperties": false,
+          "properties": {
+            "candidate_evidence_ids": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Candidate Evidence Ids",
+              "type": "array"
+            },
+            "explanation": {
+              "title": "Explanation",
+              "type": "string"
+            },
+            "is_self_reported_only": {
+              "default": false,
+              "title": "Is Self Reported Only",
+              "type": "boolean"
+            },
+            "job_excerpt_ids": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Job Excerpt Ids",
+              "type": "array"
+            },
+            "requirement": {
+              "title": "Requirement",
+              "type": "string"
+            }
+          },
+          "required": [
+            "requirement",
+            "candidate_evidence_ids",
+            "job_excerpt_ids",
+            "explanation"
+          ],
+          "title": "SupportedMatchItem",
+          "type": "object"
+        },
+        "TriState": {
+          "enum": [
+            "pass",
+            "fail",
+            "unknown"
+          ],
+          "title": "TriState",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "captured_at": {
+          "title": "Captured At",
+          "type": "string"
+        },
+        "company": {
+          "title": "Company",
+          "type": "string"
+        },
+        "constraint_checks": {
+          "items": {
+            "$ref": "#/$defs/ConstraintCheckItem"
+          },
+          "title": "Constraint Checks",
+          "type": "array"
+        },
+        "decision": {
+          "$ref": "#/$defs/DecisionType"
+        },
+        "gaps": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Gaps",
+          "type": "array"
+        },
+        "internal_rank_score": {
+          "default": 0.0,
+          "title": "Internal Rank Score",
+          "type": "number"
+        },
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "supported_matches": {
+          "items": {
+            "$ref": "#/$defs/SupportedMatchItem"
+          },
+          "title": "Supported Matches",
+          "type": "array"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "unknowns": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unknowns",
+          "type": "array"
+        }
+      },
+      "required": [
+        "job_id",
+        "title",
+        "company",
+        "source_url",
+        "captured_at",
+        "decision",
+        "supported_matches",
+        "gaps",
+        "unknowns",
+        "constraint_checks"
+      ],
+      "title": "JobMatchAssessment",
+      "type": "object"
+    },
+    "LLMUsageMeta": {
+      "additionalProperties": false,
+      "properties": {
+        "cached": {
+          "default": false,
+          "title": "Cached",
+          "type": "boolean"
+        },
+        "completion_tokens": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Completion Tokens",
+          "type": "integer"
+        },
+        "estimated_cost_usd": {
+          "default": 0.0,
+          "minimum": 0,
+          "title": "Estimated Cost Usd",
+          "type": "number"
+        },
+        "model_id": {
+          "default": "",
+          "title": "Model Id",
+          "type": "string"
+        },
+        "prompt_tokens": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Prompt Tokens",
+          "type": "integer"
+        },
+        "total_tokens": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Total Tokens",
+          "type": "integer"
+        },
+        "used_mock_fallback": {
+          "default": false,
+          "title": "Used Mock Fallback",
+          "type": "boolean"
+        }
+      },
+      "title": "LLMUsageMeta",
+      "type": "object"
+    },
+    "MatchingBatchOutput": {
+      "$defs": {
+        "ConstraintCheckItem": {
+          "additionalProperties": false,
+          "properties": {
+            "field": {
+              "title": "Field",
+              "type": "string"
+            },
+            "reason": {
+              "title": "Reason",
+              "type": "string"
+            },
+            "result": {
+              "$ref": "#/$defs/TriState"
+            },
+            "source_excerpt_ids": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Source Excerpt Ids",
+              "type": "array"
+            }
+          },
+          "required": [
+            "field",
+            "result",
+            "reason",
+            "source_excerpt_ids"
+          ],
+          "title": "ConstraintCheckItem",
+          "type": "object"
+        },
+        "DecisionType": {
+          "enum": [
+            "accept",
+            "needs_review",
+            "reject",
+            "revise"
+          ],
+          "title": "DecisionType",
+          "type": "string"
+        },
+        "JobMatchAssessment": {
+          "additionalProperties": false,
+          "properties": {
+            "captured_at": {
+              "title": "Captured At",
+              "type": "string"
+            },
+            "company": {
+              "title": "Company",
+              "type": "string"
+            },
+            "constraint_checks": {
+              "items": {
+                "$ref": "#/$defs/ConstraintCheckItem"
+              },
+              "title": "Constraint Checks",
+              "type": "array"
+            },
+            "decision": {
+              "$ref": "#/$defs/DecisionType"
+            },
+            "gaps": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Gaps",
+              "type": "array"
+            },
+            "internal_rank_score": {
+              "default": 0.0,
+              "title": "Internal Rank Score",
+              "type": "number"
+            },
+            "job_id": {
+              "title": "Job Id",
+              "type": "string"
+            },
+            "source_url": {
+              "title": "Source Url",
+              "type": "string"
+            },
+            "supported_matches": {
+              "items": {
+                "$ref": "#/$defs/SupportedMatchItem"
+              },
+              "title": "Supported Matches",
+              "type": "array"
+            },
+            "title": {
+              "title": "Title",
+              "type": "string"
+            },
+            "unknowns": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Unknowns",
+              "type": "array"
+            }
+          },
+          "required": [
+            "job_id",
+            "title",
+            "company",
+            "source_url",
+            "captured_at",
+            "decision",
+            "supported_matches",
+            "gaps",
+            "unknowns",
+            "constraint_checks"
+          ],
+          "title": "JobMatchAssessment",
+          "type": "object"
+        },
+        "SupportedMatchItem": {
+          "additionalProperties": false,
+          "properties": {
+            "candidate_evidence_ids": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Candidate Evidence Ids",
+              "type": "array"
+            },
+            "explanation": {
+              "title": "Explanation",
+              "type": "string"
+            },
+            "is_self_reported_only": {
+              "default": false,
+              "title": "Is Self Reported Only",
+              "type": "boolean"
+            },
+            "job_excerpt_ids": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Job Excerpt Ids",
+              "type": "array"
+            },
+            "requirement": {
+              "title": "Requirement",
+              "type": "string"
+            }
+          },
+          "required": [
+            "requirement",
+            "candidate_evidence_ids",
+            "job_excerpt_ids",
+            "explanation"
+          ],
+          "title": "SupportedMatchItem",
+          "type": "object"
+        },
+        "TriState": {
+          "enum": [
+            "pass",
+            "fail",
+            "unknown"
+          ],
+          "title": "TriState",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "assessments": {
+          "items": {
+            "$ref": "#/$defs/JobMatchAssessment"
+          },
+          "title": "Assessments",
+          "type": "array"
+        }
+      },
+      "required": [
+        "assessments"
+      ],
+      "title": "MatchingBatchOutput",
+      "type": "object"
+    },
+    "PreferenceState": {
+      "$defs": {
+        "HardConstraints": {
+          "additionalProperties": false,
+          "properties": {
+            "allowed_cities": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Allowed Cities",
+              "type": "array"
+            },
+            "allowed_work_modes": {
+              "items": {
+                "$ref": "#/$defs/WorkMode"
+              },
+              "title": "Allowed Work Modes",
+              "type": "array"
+            },
+            "exclude_completed_degree_required": {
+              "default": true,
+              "title": "Exclude Completed Degree Required",
+              "type": "boolean"
+            },
+            "excluded_keywords": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Excluded Keywords",
+              "type": "array"
+            },
+            "max_required_yoe": {
+              "default": 1.0,
+              "minimum": 0,
+              "title": "Max Required Yoe",
+              "type": "number"
+            },
+            "require_india_remote_if_remote": {
+              "default": true,
+              "title": "Require India Remote If Remote",
+              "type": "boolean"
+            },
+            "require_student_eligible": {
+              "default": true,
+              "title": "Require Student Eligible",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "allowed_work_modes",
+            "allowed_cities"
+          ],
+          "title": "HardConstraints",
+          "type": "object"
+        },
+        "SoftPreferences": {
+          "additionalProperties": false,
+          "properties": {
+            "prefer_startup": {
+              "default": false,
+              "title": "Prefer Startup",
+              "type": "boolean"
+            },
+            "preferred_skills": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Preferred Skills",
+              "type": "array"
+            },
+            "target_roles": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Target Roles",
+              "type": "array"
+            }
+          },
+          "required": [
+            "target_roles",
+            "preferred_skills"
+          ],
+          "title": "SoftPreferences",
+          "type": "object"
+        },
+        "WorkMode": {
+          "enum": [
+            "remote",
+            "hybrid",
+            "onsite",
+            "unknown"
+          ],
+          "title": "WorkMode",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "hard_constraints": {
+          "$ref": "#/$defs/HardConstraints"
+        },
+        "profile_id": {
+          "title": "Profile Id",
+          "type": "string"
+        },
+        "soft_preferences": {
+          "$ref": "#/$defs/SoftPreferences"
+        },
+        "updated_at": {
+          "title": "Updated At",
+          "type": "string"
+        },
+        "version": {
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "profile_id",
+        "version",
+        "hard_constraints",
+        "soft_preferences",
+        "updated_at"
+      ],
+      "title": "PreferenceState",
+      "type": "object"
+    },
+    "RejectedJobCounterfactual": {
+      "$defs": {
+        "ConstraintCheckItem": {
+          "additionalProperties": false,
+          "properties": {
+            "field": {
+              "title": "Field",
+              "type": "string"
+            },
+            "reason": {
+              "title": "Reason",
+              "type": "string"
+            },
+            "result": {
+              "$ref": "#/$defs/TriState"
+            },
+            "source_excerpt_ids": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Source Excerpt Ids",
+              "type": "array"
+            }
+          },
+          "required": [
+            "field",
+            "result",
+            "reason",
+            "source_excerpt_ids"
+          ],
+          "title": "ConstraintCheckItem",
+          "type": "object"
+        },
+        "TriState": {
+          "enum": [
+            "pass",
+            "fail",
+            "unknown"
+          ],
+          "title": "TriState",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "company": {
+          "title": "Company",
+          "type": "string"
+        },
+        "failed_constraints": {
+          "items": {
+            "$ref": "#/$defs/ConstraintCheckItem"
+          },
+          "title": "Failed Constraints",
+          "type": "array"
+        },
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "rejection_summary": {
+          "title": "Rejection Summary",
+          "type": "string"
+        },
+        "similarity_score": {
+          "title": "Similarity Score",
+          "type": "number"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "title",
+        "company",
+        "similarity_score",
+        "failed_constraints",
+        "rejection_summary"
+      ],
+      "title": "RejectedJobCounterfactual",
+      "type": "object"
+    },
+    "SoftPreferences": {
+      "additionalProperties": false,
+      "properties": {
+        "prefer_startup": {
+          "default": false,
+          "title": "Prefer Startup",
+          "type": "boolean"
+        },
+        "preferred_skills": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Preferred Skills",
+          "type": "array"
+        },
+        "target_roles": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Target Roles",
+          "type": "array"
+        }
+      },
+      "required": [
+        "target_roles",
+        "preferred_skills"
+      ],
+      "title": "SoftPreferences",
+      "type": "object"
+    },
+    "SupportedMatchItem": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Candidate Evidence Ids",
+          "type": "array"
+        },
+        "explanation": {
+          "title": "Explanation",
+          "type": "string"
+        },
+        "is_self_reported_only": {
+          "default": false,
+          "title": "Is Self Reported Only",
+          "type": "boolean"
+        },
+        "job_excerpt_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Job Excerpt Ids",
+          "type": "array"
+        },
+        "requirement": {
+          "title": "Requirement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requirement",
+        "candidate_evidence_ids",
+        "job_excerpt_ids",
+        "explanation"
+      ],
+      "title": "SupportedMatchItem",
+      "type": "object"
+    },
+    "VerificationFeedbackItem": {
+      "additionalProperties": false,
+      "properties": {
+        "issues": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Issues",
+          "type": "array"
+        },
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "required_action": {
+          "title": "Required Action",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "issues",
+        "required_action"
+      ],
+      "title": "VerificationFeedbackItem",
+      "type": "object"
+    },
+    "VerificationVerdictBatch": {
+      "$defs": {
+        "DecisionType": {
+          "enum": [
+            "accept",
+            "needs_review",
+            "reject",
+            "revise"
+          ],
+          "title": "DecisionType",
+          "type": "string"
+        },
+        "VerificationVerdictItem": {
+          "additionalProperties": false,
+          "properties": {
+            "feedback_for_matching": {
+              "title": "Feedback For Matching",
+              "type": "string"
+            },
+            "issues": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Issues",
+              "type": "array"
+            },
+            "job_id": {
+              "title": "Job Id",
+              "type": "string"
+            },
+            "verdict": {
+              "$ref": "#/$defs/DecisionType"
+            }
+          },
+          "required": [
+            "job_id",
+            "verdict",
+            "issues",
+            "feedback_for_matching"
+          ],
+          "title": "VerificationVerdictItem",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "verdicts": {
+          "items": {
+            "$ref": "#/$defs/VerificationVerdictItem"
+          },
+          "title": "Verdicts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "verdicts"
+      ],
+      "title": "VerificationVerdictBatch",
+      "type": "object"
+    },
+    "VerificationVerdictItem": {
+      "$defs": {
+        "DecisionType": {
+          "enum": [
+            "accept",
+            "needs_review",
+            "reject",
+            "revise"
+          ],
+          "title": "DecisionType",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "feedback_for_matching": {
+          "title": "Feedback For Matching",
+          "type": "string"
+        },
+        "issues": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Issues",
+          "type": "array"
+        },
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "verdict": {
+          "$ref": "#/$defs/DecisionType"
+        }
+      },
+      "required": [
+        "job_id",
+        "verdict",
+        "issues",
+        "feedback_for_matching"
+      ],
+      "title": "VerificationVerdictItem",
+      "type": "object"
+    }
+  },
+  "description": "Frozen F01 input baseline. Not regenerated by the web contract exporter.",
+  "tables": {
+    "candidate_evidence": {
+      "evidence_id": {
+        "nullable": false,
+        "primary_key": true,
+        "type": "VARCHAR"
+      },
+      "profile_id": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR"
+      },
+      "profile_version": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "INTEGER"
+      },
+      "skill": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR"
+      },
+      "source_excerpt": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "TEXT"
+      },
+      "source_id": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR"
+      },
+      "source_type": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR"
+      },
+      "verification_status": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR"
+      }
+    },
+    "candidate_profiles": {
+      "created_at": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "TIMESTAMP WITH TIME ZONE"
+      },
+      "id": {
+        "nullable": false,
+        "primary_key": true,
+        "type": "VARCHAR"
+      },
+      "is_confirmed": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "BOOLEAN"
+      },
+      "name": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR"
+      },
+      "profile_version": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "INTEGER"
+      },
+      "raw_resume_text": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "TEXT"
+      }
+    },
+    "job_embeddings": {
+      "content_hash": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR"
+      },
+      "dimension": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "INTEGER"
+      },
+      "embedding": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VECTOR(768)"
+      },
+      "job_id": {
+        "nullable": false,
+        "primary_key": true,
+        "type": "VARCHAR"
+      },
+      "model_id": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR"
+      }
+    },
+    "job_metadata": {
+      "captured_at": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "TIMESTAMP WITH TIME ZONE"
+      },
+      "content_hash": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR"
+      },
+      "dedup_key": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR"
+      },
+      "is_duplicate": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "BOOLEAN"
+      },
+      "job_id": {
+        "nullable": false,
+        "primary_key": true,
+        "type": "VARCHAR"
+      },
+      "source_status": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR"
+      }
+    },
+    "jobs": {
+      "company": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR"
+      },
+      "constraint_excerpts": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "JSONB"
+      },
+      "excerpts": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "JSONB"
+      },
+      "job_id": {
+        "nullable": false,
+        "primary_key": true,
+        "type": "VARCHAR"
+      },
+      "norm_cities": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "JSONB"
+      },
+      "norm_degree_completed_required": {
+        "nullable": true,
+        "primary_key": false,
+        "type": "BOOLEAN"
+      },
+      "norm_min_yoe": {
+        "nullable": true,
+        "primary_key": false,
+        "type": "FLOAT"
+      },
+      "norm_remote_region": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR"
+      },
+      "norm_student_eligible": {
+        "nullable": true,
+        "primary_key": false,
+        "type": "BOOLEAN"
+      },
+      "norm_work_mode": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR"
+      },
+      "raw_description": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "TEXT"
+      },
+      "search_tsv": {
+        "nullable": true,
+        "primary_key": false,
+        "type": "TSVECTOR"
+      },
+      "source_url": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "TEXT"
+      },
+      "title": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR"
+      }
+    },
+    "preferences": {
+      "created_at": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "TIMESTAMP WITH TIME ZONE"
+      },
+      "hard_constraints": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "JSONB"
+      },
+      "id": {
+        "nullable": false,
+        "primary_key": true,
+        "type": "VARCHAR"
+      },
+      "is_active": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "BOOLEAN"
+      },
+      "profile_id": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR"
+      },
+      "soft_preferences": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "JSONB"
+      },
+      "update_note": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "TEXT"
+      },
+      "version": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "INTEGER"
+      }
+    },
+    "search_runs": {
+      "created_at": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "TIMESTAMP WITH TIME ZONE"
+      },
+      "estimated_cost_usd": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "FLOAT"
+      },
+      "latency_ms": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "FLOAT"
+      },
+      "needs_review_list": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "JSONB"
+      },
+      "preference_version": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "INTEGER"
+      },
+      "profile_id": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR"
+      },
+      "profile_version": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "INTEGER"
+      },
+      "query": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "TEXT"
+      },
+      "rejected_counterfactuals": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "JSONB"
+      },
+      "run_id": {
+        "nullable": false,
+        "primary_key": true,
+        "type": "VARCHAR"
+      },
+      "shortlist": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "JSONB"
+      },
+      "status": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR"
+      },
+      "system_variant": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR"
+      },
+      "total_tokens": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "INTEGER"
+      },
+      "used_mock_fallback": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "BOOLEAN"
+      }
+    },
+    "traces": {
+      "agent_name": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR"
+      },
+      "duration_ms": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "FLOAT"
+      },
+      "outcome": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR"
+      },
+      "payload_summary": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "JSONB"
+      },
+      "run_id": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR"
+      },
+      "step_index": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "INTEGER"
+      },
+      "tokens_used": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "INTEGER"
+      },
+      "tool_or_action": {
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR"
+      },
+      "trace_id": {
+        "nullable": false,
+        "primary_key": true,
+        "type": "VARCHAR"
+      }
+    }
+  }
+}

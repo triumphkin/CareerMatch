@@ -1,0 +1,13 @@
+{
+  "contract": "ExtractionPreview",
+  "description": "Fictional F01 transport example. No provider was called; not evaluation evidence or production content.",
+  "fixture_only": true,
+  "payload": {
+    "available": true,
+    "origin": "fictional_sample",
+    "profile_id": "profile_fixture_001",
+    "profile_version": 2,
+    "text": "Fictional sample text only. <script>not executable</script>",
+    "truncated": false
+  }
+}

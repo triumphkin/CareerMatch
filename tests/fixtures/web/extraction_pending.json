@@ -1,0 +1,13 @@
+{
+  "contract": "ExtractionOperation",
+  "description": "Fictional F01 transport example. No provider was called; not evaluation evidence or production content.",
+  "fixture_only": true,
+  "payload": {
+    "error": null,
+    "operation_id": "op_fixture_001",
+    "poll_after_ms": 1000,
+    "profile_id": null,
+    "retry_allowed": false,
+    "status": "pending"
+  }
+}

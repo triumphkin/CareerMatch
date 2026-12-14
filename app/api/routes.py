@@ -320,11 +320,27 @@ def create_profile(db: Db, payload: Annotated[tuple, Depends(draft_input)]):
 
 @router.post("/profiles/{profile_id}/confirm", response_model=ConfirmResponse)
 def confirm_profile(profile_id: Identifier, body: ConfirmInput, db: Db):
+    profile, preferences = confirm_profile_draft(db, profile_id, body)
+    response = {
+        **_profile_view(db, profile),
+        "preferences": preferences.model_dump(mode="json"),
+    }
+    db.commit()
+    return response
+
+
+class ProfileAlreadyConfirmed(HTTPException):
+    def __init__(self):
+        super().__init__(409, "Profile is already confirmed or has preferences")
+
+
+def confirm_profile_draft(db, profile_id, body):
+    """Apply confirmation in the caller's transaction."""
     profile = _profile(db, profile_id, lock=True)
     if profile.is_confirmed or db.scalar(
         select(PreferenceORM.id).where(PreferenceORM.profile_id == profile_id).limit(1)
     ):
-        raise HTTPException(409, "Profile is already confirmed or has preferences")
+        raise ProfileAlreadyConfirmed()
     existing = set(
         db.scalars(
             select(CandidateEvidenceORM.evidence_id).where(
@@ -355,16 +371,24 @@ def confirm_profile(profile_id: Identifier, body: ConfirmInput, db: Db):
     )
     profile.is_confirmed = True
     db.flush()
-    response = {
-        **_profile_view(db, profile),
-        "preferences": preferences.model_dump(mode="json"),
-    }
-    db.commit()
-    return response
+    return profile, preferences
 
 
 @router.patch("/profiles/{profile_id}/preferences", response_model=PreferenceState)
 def patch_preferences(profile_id: Identifier, body: PreferencePatch, db: Db):
+    result = apply_preference_patch(db, profile_id, body)
+    db.commit()
+    return result.model_dump(mode="json")
+
+
+class PreferenceVersionConflict(HTTPException):
+    def __init__(self, current_version):
+        super().__init__(409, "Preference version has changed")
+        self.current_version = current_version
+
+
+def apply_preference_patch(db, profile_id, body, *, validate_merged=None):
+    """Merge and validate the active version under the profile lock."""
     if not _profile(db, profile_id, lock=True).is_confirmed:
         raise HTTPException(409, "Confirm the profile before updating preferences")
     current = get_preferences(db, profile_id)
@@ -372,7 +396,7 @@ def patch_preferences(profile_id: Identifier, body: PreferencePatch, db: Db):
         body.expected_version is not None
         and current["version"] != body.expected_version
     ):
-        raise HTTPException(409, "Preference version has changed")
+        raise PreferenceVersionConflict(current["version"])
     try:
         hard = validate_hard_constraints(
             HardConstraints.model_validate(
@@ -384,11 +408,11 @@ def patch_preferences(profile_id: Identifier, body: PreferencePatch, db: Db):
                 {**current["soft_preferences"], **(body.soft_preferences or {})}
             )
         )
+        if validate_merged is not None:
+            validate_merged(hard, soft)
     except (ValidationError, ValueError):
         raise HTTPException(422, "Invalid preference patch") from None
-    result = profile_service.update_preferences(db, profile_id, hard, soft, body.reason)
-    db.commit()
-    return result.model_dump(mode="json")
+    return profile_service.update_preferences(db, profile_id, hard, soft, body.reason)
 
 
 def _event(db, run_id, action, payload, *, outcome="success"):
@@ -558,7 +582,7 @@ class SearchWorkerFailed(RuntimeError):
 
 def run_isolated_search(db, state, timeout_seconds, *, worker=_search_worker):
     """Enforce wall-clock work deadline, including spawn; no sessions cross processes."""
-    context = multiprocessing.get_context("spawn")
+    context = spawn_context()
     receiver, sender = context.Pipe(duplex=False)
     bind = db.get_bind()
     process = context.Process(
@@ -594,6 +618,11 @@ def run_isolated_search(db, state, timeout_seconds, *, worker=_search_worker):
                 process.kill()
             process.join(timeout=1)
             process.close()
+
+
+def spawn_context():
+    """Use the same multiprocessing start method for legacy and web isolation."""
+    return multiprocessing.get_context("spawn")
 
 
 def get_search_executor():
@@ -810,6 +839,13 @@ def get_trace(run_id: Identifier, db: Db):
 @router.post("/feedback", status_code=201, response_model=FeedbackResponse)
 def feedback(body: FeedbackInput, db: Db):
     run = _run(db, body.run_id)
+    response = record_returned_job_feedback(db, run, body)
+    db.commit()
+    return response
+
+
+def record_returned_job_feedback(db, run, body):
+    """Persist feedback in the caller's transaction for a returned job."""
     if run.status == "running":
         raise HTTPException(409, "Search is still running")
     returned = {
@@ -824,9 +860,7 @@ def feedback(body: FeedbackInput, db: Db):
         "feedback",
         {"job_ids": [body.job_id], "relevance": body.relevance},
     )
-    response = {"feedback_id": event.trace_id, **body.model_dump()}
-    db.commit()
-    return response
+    return {"feedback_id": event.trace_id, **body.model_dump()}
 
 
 @router.get("/health")

@@ -67,6 +67,7 @@ class CareerMatchGraphState(TypedDict, total=False):
     candidate_job_ids: list[str]
     hydrated_jobs: list[dict]
     candidate_evidence: list[dict]
+    pinned_candidate_evidence: list[dict]
     deterministic_constraints: list[dict]
     discovery_query_plan: dict
     assessments: list[dict]
@@ -148,7 +149,9 @@ def _snapshot(value):
     return json.loads(json.dumps(value, allow_nan=False))
 
 
-def hydrate_context(db: Session, state: CareerMatchGraphState) -> dict:
+def hydrate_context(
+    db: Session, state: CareerMatchGraphState, *, on_inputs=None
+) -> dict:
     """One SELECT for jobs, metadata and cumulative pinned evidence; no N+1 reads."""
     ids = state["candidate_job_ids"]
     if len(ids) != len(set(ids)) or len(ids) > min(10, settings.MAX_CANDIDATE_POOL):
@@ -186,6 +189,8 @@ def hydrate_context(db: Session, state: CareerMatchGraphState) -> dict:
         raise LookupError(
             "A requested job or its metadata disappeared before hydration"
         )
+    if "pinned_candidate_evidence" in state:
+        evidence = {e["evidence_id"]: e for e in state["pinned_candidate_evidence"]}
     hard = HardConstraints.model_validate(state["hard_constraints"])
     hydrated, reports = [], []
     rejected = {item["job_id"]: item for item in state["rejected_counterfactuals"]}
@@ -201,6 +206,8 @@ def hydrate_context(db: Session, state: CareerMatchGraphState) -> dict:
             "result": result.value,
             "checks": [item.model_dump(mode="json") for item in checks],
         }
+        if on_inputs is not None:
+            on_inputs(job, meta, report["checks"], list(evidence.values()))
         if result == "fail":
             failed = [item for item in checks if item.result == "fail"]
             rejected[job_id] = RejectedJobCounterfactual(
@@ -335,7 +342,17 @@ def finalize_results(state):
     }
 
 
-def build_graph(db, *, budget, llm_service=None):
+def build_graph(
+    db,
+    *,
+    budget,
+    llm_service=None,
+    observer=None,
+    on_inputs=None,
+    result_sink=None,
+    record_trace=True,
+    embedding_factory=None,
+):
     """Compile a fresh graph with run-local runtime dependencies captured in closures."""
 
     class MeteredService:
@@ -363,6 +380,8 @@ def build_graph(db, *, budget, llm_service=None):
         def node(state):
             state = _snapshot(state)
             started = budget.clock()
+            if observer is not None:
+                observer("start", name, state, 0.0)
             try:
                 budget.check()
                 changes = operation(state)
@@ -385,19 +404,23 @@ def build_graph(db, *, budget, llm_service=None):
                     else type(error).__name__
                 )
             state.update(budget.metrics())
-            log_trace(
-                db,
-                state["run_id"],
-                agent_name=name,
-                tool_or_action="run_node",
-                outcome="blocked" if state.get("stop_reason") else "success",
-                duration_ms=max(0, (budget.clock() - started) * 1000),
-                payload_summary={
-                    "model_calls": budget.calls,
-                    "correction_count": state["correction_count"],
-                    "used_mock_fallback": budget.used_mock,
-                },
-            )
+            duration = max(0, (budget.clock() - started) * 1000)
+            if record_trace:
+                log_trace(
+                    db,
+                    state["run_id"],
+                    agent_name=name,
+                    tool_or_action="run_node",
+                    outcome="blocked" if state.get("stop_reason") else "success",
+                    duration_ms=duration,
+                    payload_summary={
+                        "model_calls": budget.calls,
+                        "correction_count": state["correction_count"],
+                        "used_mock_fallback": budget.used_mock,
+                    },
+                )
+            if observer is not None and not state.get("stop_reason"):
+                observer("finish", name, state, duration)
             return _snapshot(state)
 
         return node
@@ -425,6 +448,11 @@ def build_graph(db, *, budget, llm_service=None):
                     query.strip(),
                     HardConstraints.model_validate(state["hard_constraints"]),
                     limit=min(10, settings.MAX_CANDIDATE_POOL),
+                    **(
+                        {"provider_factory": embedding_factory}
+                        if embedding_factory
+                        else {}
+                    ),
                 )
             )
             budget.calls -= 1 - result["embedding_calls"]
@@ -444,6 +472,11 @@ def build_graph(db, *, budget, llm_service=None):
             ]
             state["rejected_counterfactuals"] = list(rejected.values())[:5]
         return state
+
+    def hydrate(state):
+        if on_inputs is None:
+            return hydrate_context(db, state)
+        return hydrate_context(db, state, on_inputs=on_inputs)
 
     def match(state):
         state["assessments_ready"] = False
@@ -469,6 +502,8 @@ def build_graph(db, *, budget, llm_service=None):
         }
 
     def finish(state):
+        if observer is not None:
+            observer("start", "finalize", state, 0.0)
         state.update(budget.metrics())
         result = finalize_results(state)
         values = {
@@ -478,18 +513,21 @@ def build_graph(db, *, budget, llm_service=None):
             "used_mock_fallback": state["used_mock_fallback"],
             "latency_ms": max(0, (budget.clock() - budget.started) * 1000),
         }
-        with db.no_autoflush:
-            db.execute(
-                update(SearchRunORM)
-                .where(SearchRunORM.run_id == state["run_id"])
-                .values(**values)
-            )
+        if result_sink is not None:
+            result_sink(values, budget.usage, state.get("stop_reason"))
+        else:
+            with db.no_autoflush:
+                db.execute(
+                    update(SearchRunORM)
+                    .where(SearchRunORM.run_id == state["run_id"])
+                    .values(**values)
+                )
         return result
 
     workflow = StateGraph(CareerMatchGraphState)
     for name, operation in (
         ("discovery", discover),
-        ("hydrate_context", lambda s: hydrate_context(db, s)),
+        ("hydrate_context", hydrate),
         ("matching", match),
         ("verification", verify),
         ("retrieval_only", retrieve_only),

@@ -3,17 +3,26 @@
 import logging
 import math
 import re
+from contextlib import asynccontextmanager
 from uuid import uuid4
 
-from fastapi import FastAPI, Request
+from anyio import to_thread
+from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from starlette.exceptions import HTTPException
 
 from app.api.routes import MAX_UPLOAD_BYTES, router
+from app.config import settings
+from app.db.session import engine
 from app.services.llm_client import GeminiRequestError, GeminiResponseError
 from app.services.profile_service import ResumeExtractionError
+from app.services.web_execution import BoundedWorkLifecycle, fresh_configured
+from app.services.web_sessions import SessionAccessError, validate_lifecycle
+from app.web.contracts import ERROR_HTTP_STATUS, ERROR_MESSAGES, WEB_MAX_REQUEST_BYTES
+from app.web.router import router as web_router
+from scripts.check_db_baseline import SchemaMismatch, assert_migration_ready
 
 logger = logging.getLogger(__name__)
 
@@ -29,6 +38,8 @@ class RequestContextMiddleware:
             await self.app(scope, receive, send)
             return
         headers = dict(scope.get("headers", []))
+        is_web = scope.get("path", "").startswith("/web/")
+        body_limit = WEB_MAX_REQUEST_BYTES if is_web else MAX_UPLOAD_BYTES + 65536
         supplied = headers.get(b"x-request-id", b"").decode("ascii", errors="ignore")
         request_id = (
             supplied if re.fullmatch(r"[A-Za-z0-9_-]{1,64}", supplied) else uuid4().hex
@@ -43,6 +54,12 @@ class RequestContextMiddleware:
                     for key, value in message.get("headers", [])
                     if key.lower() != b"x-request-id"
                 ] + [(b"x-request-id", request_id.encode("ascii"))]
+                if is_web:
+                    message["headers"] = [
+                        (k, v)
+                        for k, v in message["headers"]
+                        if k.lower() not in {b"cache-control", b"pragma"}
+                    ] + [(b"cache-control", b"no-store"), (b"pragma", b"no-cache")]
             await send(message)
 
         chunks, size = [], 0
@@ -52,13 +69,23 @@ class RequestContextMiddleware:
                 return
             chunk = message.get("body", b"")
             size += len(chunk)
-            if size > MAX_UPLOAD_BYTES + 65536:
+            if size > body_limit:
+                content = {
+                    "detail": "Request body is too large",
+                    "request_id": request_id,
+                }
+                if is_web:
+                    content = {
+                        "error": {
+                            "code": "upload_too_large",
+                            "message": ERROR_MESSAGES["upload_too_large"],
+                            "field_errors": {},
+                        },
+                        "request_id": request_id,
+                    }
                 response = JSONResponse(
                     status_code=413,
-                    content={
-                        "detail": "Request body is too large",
-                        "request_id": request_id,
-                    },
+                    content=content,
                 )
                 await response(scope, receive, identified)
                 return
@@ -81,7 +108,21 @@ class RequestContextMiddleware:
         await self.app(scope, replay, identified)
 
 
-def create_app(*, search_timeout_seconds=120.0):
+def migration_readiness():
+    try:
+        with engine.connect() as connection:
+            assert_migration_ready(connection)
+    except SchemaMismatch as error:
+        raise RuntimeError(f"Database migration readiness failed: {error}") from None
+    except SQLAlchemyError:
+        raise RuntimeError(
+            "Database migration readiness failed; run the documented deployment checks"
+        ) from None
+
+
+def create_app(
+    *, search_timeout_seconds=120.0, web_settings=None, session_lifecycle=None
+):
     if (
         isinstance(search_timeout_seconds, bool)
         or not isinstance(search_timeout_seconds, (int, float))
@@ -89,17 +130,96 @@ def create_app(*, search_timeout_seconds=120.0):
         or not 0 < search_timeout_seconds <= 120
     ):
         raise ValueError("Search timeout must be finite and between 0 and 120 seconds")
-    app = FastAPI(title="CareerMatch", version="0.1.0")
+    config = web_settings if web_settings is not None else settings
+    if config.WEB_PAID_WORK_ENABLED and not fresh_configured(config):
+        raise ValueError(
+            "Paid work lifecycle requires a supported provider and deadline configuration"
+        )
+    lifecycle = (
+        session_lifecycle if session_lifecycle is not None else BoundedWorkLifecycle()
+    )
+    validate_lifecycle(config, lifecycle)
+    production = config.WEB_MODE == "production"
+    if production and len(config.WEB_SERVICE_TOKEN) < 32:
+        raise ValueError(
+            "Production requires a private service token of at least 32 characters"
+        )
+
+    @asynccontextmanager
+    async def lifespan(app):
+        if production:
+            await to_thread.run_sync(migration_readiness)
+        yield
+
+    app = FastAPI(
+        title="CareerMatch",
+        version="0.1.0",
+        lifespan=lifespan,
+        docs_url=None if production else "/docs",
+        redoc_url=None if production else "/redoc",
+        openapi_url=None if production else "/openapi.json",
+    )
+    app.state.web_settings = config
+    app.state.session_lifecycle = lifecycle
     app.state.search_timeout_seconds = search_timeout_seconds
     app.add_middleware(RequestContextMiddleware)
-    app.include_router(router)
+
+    def check_ready(request: Request):
+        if production and request.url.path == "/ready":
+            try:
+                migration_readiness()
+            except RuntimeError:
+                raise HTTPException(503, "Database migrations are not ready") from None
+
+    legacy = APIRouter()
+    legacy.routes = [
+        r for r in router.routes if not production or r.path in {"/health", "/ready"}
+    ]
+    app.include_router(legacy, dependencies=[Depends(check_ready)])
+    app.include_router(web_router)
 
     def response(request, status, detail):
         request_id = getattr(request.state, "request_id", uuid4().hex)
+        if request.url.path.startswith("/web/"):
+            code = {
+                403: "service_forbidden",
+                404: "not_found",
+                409: "version_conflict",
+                413: "upload_too_large",
+                422: "invalid_request",
+                503: "execution_disabled",
+            }.get(status, "internal_error")
+            return JSONResponse(
+                status_code=status,
+                content={
+                    "error": {
+                        "code": code,
+                        "message": ERROR_MESSAGES[code],
+                        "field_errors": {},
+                    },
+                    "request_id": request_id,
+                },
+                headers={"X-Request-ID": request_id, "Cache-Control": "no-store"},
+            )
         return JSONResponse(
             status_code=status,
             content={"detail": detail, "request_id": request_id},
             headers={"X-Request-ID": request_id},
+        )
+
+    @app.exception_handler(SessionAccessError)
+    async def session_error(request: Request, error: SessionAccessError):
+        return JSONResponse(
+            status_code=ERROR_HTTP_STATUS[error.code],
+            content={
+                "error": {
+                    "code": error.code,
+                    "message": ERROR_MESSAGES[error.code],
+                    "field_errors": {},
+                },
+                "request_id": getattr(request.state, "request_id", uuid4().hex),
+            },
+            headers={"Cache-Control": "no-store"},
         )
 
     @app.exception_handler(RequestValidationError)

@@ -1,0 +1,26 @@
+.page { max-width: 72rem; min-width: 0; }
+.hero { max-width: 52rem; margin-block-end: var(--space-8); }
+.hero h1 { font-size: clamp(2rem, 4.5vw, 3.6rem); }
+.eyebrow { color: var(--color-accent-hover); font-weight: 600; }
+.page section { margin-block: var(--space-8); }
+.page h2 { max-width: 36ch; }
+.page h3 { font-size: 1.2rem; }
+.coverage {
+  background: var(--color-surface);
+  border-inline-start: 3px solid var(--color-accent);
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: 0 1rem 1rem 0;
+}
+.counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
+.page dt { font-weight: 600; margin-block-start: var(--space-3); }
+.page dd { margin: .25rem 0 1rem; overflow-wrap: anywhere; }
+.counts dd { font-size: 1.15rem; font-variant-numeric: tabular-nums; color: var(--color-accent-hover); }
+.page :global(.ui-table-region) { max-width: 100%; overflow-x: auto; }
+.comparison { min-width: 48rem; font-variant-numeric: tabular-nums; }
+.comparison th:first-child { width: 27%; }
+.comparison td { font-size: .9rem; }
+.comparison small { display: block; color: var(--color-muted); margin-top: .5rem; }
+.page :global(summary) { min-height: 2.75rem; padding-block: .75rem; font-weight: 600; }
+.page :global(.ui-accordion) { margin-block: var(--space-3); }
+@media (max-width: 48rem) { .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 25rem) { .counts { grid-template-columns: minmax(0, 1fr); } }

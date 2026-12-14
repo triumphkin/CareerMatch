@@ -87,12 +87,22 @@ def unit_client(client_runtime):
         yield client, db
 
 
-def test_all_nine_routes_are_synchronous():
+def test_legacy_and_web_route_inventory_is_synchronous():
+    from app.web import (
+        capability_routes,
+        evidence_routes,
+        feedback_routes,
+        profile_routes,
+        search_routes,
+        session_routes,
+        task_routes,
+    )
+
     actual = {
         (method.upper(), path)
         for path, operations in create_app().openapi()["paths"].items()
         for method in operations
-        if method in {"get", "post", "patch"}
+        if method in {"get", "post", "patch", "delete"}
     }
     expected = {
         ("POST", "/profiles"),
@@ -104,11 +114,41 @@ def test_all_nine_routes_are_synchronous():
         ("POST", "/feedback"),
         ("GET", "/health"),
         ("GET", "/ready"),
+        ("POST", "/web/v1/sessions"),
+        ("GET", "/web/v1/session"),
+        ("DELETE", "/web/v1/session"),
+        ("GET", "/web/v1/session/deletion"),
+        ("GET", "/web/v1/capabilities"),
+        ("POST", "/web/v1/profiles"),
+        ("POST", "/web/v1/profiles/sample"),
+        ("GET", "/web/v1/profiles/{profile_id}"),
+        ("GET", "/web/v1/profiles/{profile_id}/extraction"),
+        ("GET", "/web/v1/profile-operations/{operation_id}"),
+        ("POST", "/web/v1/profiles/{profile_id}/confirm"),
+        ("PATCH", "/web/v1/profiles/{profile_id}/preferences"),
+        ("GET", "/web/v1/searches/{run_id}"),
+        ("GET", "/web/v1/searches/{run_id}/evidence"),
+        ("GET", "/web/v1/searches/{run_id}/trace"),
+        ("POST", "/web/v1/search-tasks"),
+        ("GET", "/web/v1/search-tasks/{task_id}"),
+        ("GET", "/web/v1/search-tasks/{task_id}/events"),
+        ("POST", "/web/v1/search-tasks/{task_id}/cancel"),
+        ("POST", "/web/v1/feedback"),
     }
     assert actual == expected
     assert all(
         not inspect.iscoroutinefunction(r.endpoint)
-        for r in routes.router.routes
+        for module in (
+            routes,
+            capability_routes,
+            evidence_routes,
+            feedback_routes,
+            profile_routes,
+            search_routes,
+            session_routes,
+            task_routes,
+        )
+        for r in module.router.routes
         if isinstance(r, APIRoute)
     )
 

@@ -1,0 +1,14 @@
+{
+  "contract": "ErrorResponse",
+  "description": "Fictional F01 transport example. No provider was called; not evaluation evidence or production content.",
+  "fixture_only": true,
+  "payload": {
+    "current_preference_version": 2,
+    "error": {
+      "code": "version_conflict",
+      "field_errors": {},
+      "message": "Preferences changed. Review the current version."
+    },
+    "request_id": "req_fixture_001"
+  }
+}

@@ -1,0 +1,14 @@
+.replay { min-width: 0; width: 100%; }
+.banner {
+  margin-bottom: 2rem;
+  background: var(--color-surface);
+  padding: clamp(1rem, 4vw, 2rem);
+  border-radius: 1.5rem;
+}
+.banner > p:first-child { color: var(--color-accent-hover); }
+.banner h1 { font-family: var(--serif); font-weight: normal; font-size: clamp(2rem, 4vw, 3rem); }
+.replay section { margin-block: var(--space-8); }
+.controls { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.replay nav ol { padding-inline-start: 1.5rem; }
+.replay nav li { margin-block: var(--space-3); }
+.replay button[aria-current=step] { border: 2px solid var(--color-accent); background: var(--color-active); }

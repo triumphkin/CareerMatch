@@ -1,0 +1,51 @@
+{
+  "name": "careermatch-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.21.3",
+  "engines": {
+    "node": "24.24.0",
+    "npm": "11.21.3"
+  },
+  "scripts": {
+    "preinstall": "node tests/setup/check-runtime.mjs",
+    "dev": "node tests/setup/run-next.mjs dev",
+    "build": "node tests/setup/run-next.mjs build",
+    "start": "node tests/setup/run-next.mjs start",
+    "lint": "node src/lib/api/generated/generate.mjs --check && eslint . --max-warnings=0",
+    "typecheck": "next typegen && tsc --noEmit",
+    "types:generate": "node src/lib/api/generated/generate.mjs",
+    "types:check": "node src/lib/api/generated/generate.mjs --check",
+    "test:unit": "vitest run --passWithNoTests=false",
+    "test:e2e": "playwright test",
+    "test:a11y": "playwright test tests/e2e/foundation.spec.ts --grep @a11y",
+    "test:server:production": "node tests/setup/run-next.mjs serve-production-tests",
+    "test:server:fixtures": "node tests/setup/run-next.mjs serve-fixture-tests",
+    "browsers:install": "playwright install chromium"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.1",
+    "vitest": "5.1.2",
+    "jsdom": "31.1.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/user-event": "14.6.15",
+    "@playwright/test": "1.65.2",
+    "@axe-core/playwright": "4.14.1",
+    "json-schema-to-typescript": "16.0.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/node": "24.19.5",
+    "vite": "8.4.2"
+  }
+}

@@ -184,7 +184,7 @@ def _evidence_records(
 
 
 def extract_resume_evidence(
-    pdf_bytes: bytes | None, raw_text: str | None
+    pdf_bytes: bytes | None, raw_text: str | None, *, web_runtime=None
 ) -> tuple[str, list[dict]]:
     """Extract from PDF (takes precedence) or text in one structured call.
 
@@ -210,8 +210,12 @@ def extract_resume_evidence(
                     )
                 if not len(document):
                     raise ResumeExtractionError("PDF contains no pages")
+                if web_runtime is not None:
+                    web_runtime.check_document(document)
                 pages = [page.get_text("text", sort=True) for page in document]
                 total_chars = sum(len(page) for page in pages)
+                if web_runtime is not None and total_chars > 100_000:
+                    raise ResumeExtractionError("Extracted PDF text exceeds limits")
                 avg_chars_per_page = total_chars / max(len(document), 1)
                 if total_chars < 200 or avg_chars_per_page < 150:
                     images = [
@@ -233,7 +237,8 @@ def extract_resume_evidence(
         pages = [raw_text]
     if any("\x00" in page for page in pages):
         raise ResumeExtractionError("Resume text contains unsupported NUL characters")
-    if not settings.GEMINI_API_KEY.strip():
+    config = web_runtime.config if web_runtime is not None else settings
+    if not config.GEMINI_API_KEY.strip():
         raise ResumeExtractionError(
             "GEMINI_API_KEY is required for resume extraction; no mock fallback used"
         )
@@ -246,12 +251,16 @@ def extract_resume_evidence(
                 f"PAGE {index}\n{page}" for index, page in enumerate(pages, 1)
             )
         )
-    with GeminiService(config=settings) as service:
+    with (
+        web_runtime.provider()
+        if web_runtime is not None
+        else GeminiService(config=settings)
+    ) as service:
         output, usage = service.generate_structured(
             prompt=prompt,
             system_instruction=_SYSTEM,
             response_schema=_ResumeExtraction,
-            model_id=settings.CHAT_MODEL_ID,
+            model_id=config.CHAT_MODEL_ID,
             thinking_level="LOW",
             image_bytes_list=images,
         )
@@ -276,6 +285,15 @@ def extract_resume_evidence(
                 "Vision output contains unsupported NUL characters"
             )
     records = _evidence_records(output, pages, source)
+    if web_runtime is not None:
+        web_runtime.capture(
+            "vision_transcription"
+            if images is not None
+            else "pdf_text"
+            if pdf_bytes is not None
+            else "pasted_text",
+            usage,
+        )
     return "\n\n".join(pages), records
 
 
@@ -309,6 +327,15 @@ def create_profile(
     name = _nonempty(name, "name")
     _require_postgresql(db)
     text, records = extract_resume_evidence(pdf_bytes, raw_text)
+    return persist_extracted_profile(db, name, text, records)
+
+
+def persist_extracted_profile(
+    db: Session, name: str, text: str, records: list[dict]
+) -> CandidateProfileORM:
+    """Persist already extracted text and evidence without calling a provider."""
+    name = _nonempty(name, "name")
+    _require_postgresql(db)
     if not text.strip():
         raise ResumeExtractionError(
             "Resume contains no readable text; draft was not created"

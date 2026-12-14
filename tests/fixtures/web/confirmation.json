@@ -1,0 +1,36 @@
+{
+  "contract": "ConfirmInput",
+  "description": "Fictional F01 transport example. No provider was called; not evaluation evidence or production content.",
+  "fixture_only": true,
+  "payload": {
+    "confirmed_evidence_ids": [
+      "ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_001"
+    ],
+    "hard_constraints": {
+      "allowed_cities": [],
+      "allowed_work_modes": [
+        "remote"
+      ],
+      "exclude_completed_degree_required": true,
+      "excluded_keywords": [],
+      "max_required_yoe": 1.0,
+      "require_india_remote_if_remote": true,
+      "require_student_eligible": true
+    },
+    "self_reported_skills": [
+      {
+        "skill": "Multi-agent AI",
+        "statement": "I studied Multi-agent AI."
+      }
+    ],
+    "soft_preferences": {
+      "prefer_startup": false,
+      "preferred_skills": [
+        "Python"
+      ],
+      "target_roles": [
+        "AI intern"
+      ]
+    }
+  }
+}

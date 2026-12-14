@@ -1,0 +1,3453 @@
+{
+  "$defs": {
+    "Availability": {
+      "additionalProperties": false,
+      "properties": {
+        "available": {
+          "title": "Available",
+          "type": "boolean"
+        },
+        "reason_code": {
+          "anyOf": [
+            {
+              "enum": [
+                "in_development",
+                "not_configured",
+                "not_ready",
+                "disabled",
+                "capacity",
+                "quota",
+                "not_recorded"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason Code"
+        }
+      },
+      "required": [
+        "available",
+        "reason_code"
+      ],
+      "title": "Availability",
+      "type": "object"
+    },
+    "Capabilities": {
+      "additionalProperties": false,
+      "properties": {
+        "budget": {
+          "$ref": "#/$defs/Availability"
+        },
+        "contract_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Contract Version",
+          "type": "integer"
+        },
+        "extraction_readiness": {
+          "$ref": "#/$defs/ExtractionReadiness"
+        },
+        "fresh_execution": {
+          "$ref": "#/$defs/Availability"
+        },
+        "fresh_extraction": {
+          "$ref": "#/$defs/Availability"
+        },
+        "provider": {
+          "$ref": "#/$defs/Availability"
+        },
+        "queue": {
+          "$ref": "#/$defs/Availability"
+        },
+        "remote_eligibility_scope": {
+          "const": "india",
+          "title": "Remote Eligibility Scope",
+          "type": "string"
+        },
+        "replay": {
+          "$ref": "#/$defs/Availability"
+        },
+        "sample": {
+          "$ref": "#/$defs/Availability"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/SourceAvailability"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "title": "Sources",
+          "type": "array"
+        },
+        "supported_cities": {
+          "items": {
+            "enum": [
+              "Bengaluru",
+              "Delhi",
+              "Hyderabad",
+              "Pune",
+              "Mumbai",
+              "Chennai",
+              "San Francisco",
+              "New York",
+              "Toronto",
+              "Vancouver"
+            ],
+            "type": "string"
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "title": "Supported Cities",
+          "type": "array"
+        },
+        "supported_variants": {
+          "items": {
+            "enum": [
+              "retrieval_only",
+              "single_agent",
+              "multi_agent"
+            ],
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Supported Variants",
+          "type": "array"
+        },
+        "supported_work_modes": {
+          "items": {
+            "enum": [
+              "remote",
+              "hybrid",
+              "onsite"
+            ],
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Supported Work Modes",
+          "type": "array"
+        },
+        "upload_limits": {
+          "$ref": "#/$defs/UploadLimits"
+        }
+      },
+      "required": [
+        "sources",
+        "supported_variants",
+        "supported_cities",
+        "supported_work_modes",
+        "remote_eligibility_scope",
+        "upload_limits",
+        "fresh_execution",
+        "fresh_extraction",
+        "provider",
+        "sample",
+        "replay",
+        "extraction_readiness",
+        "queue",
+        "budget"
+      ],
+      "title": "Capabilities",
+      "type": "object"
+    },
+    "ConfirmInput": {
+      "additionalProperties": false,
+      "properties": {
+        "confirmed_evidence_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "maxLength": 128,
+                "pattern": "^ev_[A-Za-z0-9]+(?:_[0-9]{3,})?$",
+                "type": "string"
+              },
+              "maxItems": 500,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confirmed Evidence Ids"
+        },
+        "hard_constraints": {
+          "$ref": "#/$defs/HardConstraints"
+        },
+        "self_reported_skills": {
+          "items": {
+            "$ref": "#/$defs/UserStatement"
+          },
+          "maxItems": 50,
+          "title": "Self Reported Skills",
+          "type": "array"
+        },
+        "soft_preferences": {
+          "$ref": "#/$defs/SoftPreferences"
+        }
+      },
+      "required": [
+        "hard_constraints",
+        "soft_preferences"
+      ],
+      "title": "ConfirmInput",
+      "type": "object"
+    },
+    "ConstraintCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "enum": [
+            "listing_status",
+            "work_mode_and_location",
+            "student_eligibility",
+            "experience_limit",
+            "internal_consistency"
+          ],
+          "title": "Field",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 100000,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "pass",
+            "fail",
+            "unknown"
+          ],
+          "title": "Result",
+          "type": "string"
+        },
+        "source_excerpt_ids": {
+          "items": {
+            "maxLength": 160,
+            "pattern": "^job_(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,})_ex_(?:0[1-9]|[1-9][0-9]+)$",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "title": "Source Excerpt Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "field",
+        "result",
+        "reason",
+        "source_excerpt_ids"
+      ],
+      "title": "ConstraintCheck",
+      "type": "object"
+    },
+    "DeletionReceipt": {
+      "additionalProperties": false,
+      "description": "Receipt only authorizes deletion-status reads, never session/resource access.",
+      "properties": {
+        "deletion": {
+          "$ref": "#/$defs/DeletionStatus"
+        },
+        "receipt_token": {
+          "pattern": "^[A-Za-z0-9_-]{43,128}$",
+          "title": "Receipt Token",
+          "type": "string"
+        }
+      },
+      "required": [
+        "deletion",
+        "receipt_token"
+      ],
+      "title": "DeletionReceipt",
+      "type": "object"
+    },
+    "DeletionStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "deleted_at": {
+          "anyOf": [
+            {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Deleted At"
+        },
+        "expires_at": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+          "title": "Expires At",
+          "type": "string"
+        },
+        "poll_after_ms": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 250,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Poll After Ms"
+        },
+        "requested_at": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+          "title": "Requested At",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "deleted"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "work_drained": {
+          "title": "Work Drained",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "status",
+        "requested_at",
+        "expires_at",
+        "deleted_at",
+        "work_drained",
+        "poll_after_ms"
+      ],
+      "title": "DeletionStatus",
+      "type": "object"
+    },
+    "ErrorResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "current_preference_version": {
+          "anyOf": [
+            {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Current Preference Version"
+        },
+        "current_profile_version": {
+          "anyOf": [
+            {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Current Profile Version"
+        },
+        "error": {
+          "$ref": "#/$defs/SafeError"
+        },
+        "operation_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,128}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Operation Id"
+        },
+        "request_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Request Id",
+          "type": "string"
+        },
+        "retry_after_seconds": {
+          "anyOf": [
+            {
+              "maximum": 86400,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retry After Seconds"
+        }
+      },
+      "required": [
+        "error",
+        "request_id"
+      ],
+      "title": "ErrorResponse",
+      "type": "object"
+    },
+    "EvaluationSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "claim_review_complete": {
+          "title": "Claim Review Complete",
+          "type": "boolean"
+        },
+        "complete": {
+          "title": "Complete",
+          "type": "boolean"
+        },
+        "completed_attempts": {
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Completed Attempts",
+          "type": "integer"
+        },
+        "configuration_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Configuration Sha256"
+        },
+        "contract_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Contract Version",
+          "type": "integer"
+        },
+        "dataset_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Dataset Sha256",
+          "type": "string"
+        },
+        "eligible_for_final_report": {
+          "title": "Eligible For Final Report",
+          "type": "boolean"
+        },
+        "execution_dataset_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Execution Dataset Sha256",
+          "type": "string"
+        },
+        "expected_searches": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Expected Searches",
+          "type": "integer"
+        },
+        "failed_attempts": {
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Failed Attempts",
+          "type": "integer"
+        },
+        "generated_at": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+          "title": "Generated At",
+          "type": "string"
+        },
+        "gold_human_review_complete": {
+          "title": "Gold Human Review Complete",
+          "type": "boolean"
+        },
+        "held_out_attempts": {
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Held Out Attempts",
+          "type": "integer"
+        },
+        "is_live_run": {
+          "const": true,
+          "title": "Is Live Run",
+          "type": "boolean"
+        },
+        "metrics": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Metric"
+            },
+            "propertyNames": {
+              "enum": [
+                "relevant_at_5",
+                "returned_precision",
+                "hard_constraint_violation_rate",
+                "unknown_handling_accuracy",
+                "unsupported_claim_rate",
+                "memory_correctness",
+                "abstention_accuracy",
+                "latency_median_ms",
+                "latency_p95_ms",
+                "tokens_per_search",
+                "cost_per_search_usd"
+              ]
+            },
+            "type": "object"
+          },
+          "propertyNames": {
+            "enum": [
+              "retrieval_only",
+              "single_agent",
+              "multi_agent"
+            ]
+          },
+          "title": "Metrics",
+          "type": "object"
+        },
+        "model_ids": {
+          "items": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Model Ids",
+          "type": "array"
+        },
+        "partial_attempts": {
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Partial Attempts",
+          "type": "integer"
+        },
+        "recorded_attempts": {
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Recorded Attempts",
+          "type": "integer"
+        },
+        "source_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Source Sha256",
+          "type": "string"
+        },
+        "usage_complete": {
+          "title": "Usage Complete",
+          "type": "boolean"
+        },
+        "used_mock_fallback": {
+          "const": false,
+          "title": "Used Mock Fallback",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "generated_at",
+        "source_sha256",
+        "dataset_sha256",
+        "execution_dataset_sha256",
+        "configuration_sha256",
+        "model_ids",
+        "is_live_run",
+        "used_mock_fallback",
+        "complete",
+        "eligible_for_final_report",
+        "gold_human_review_complete",
+        "claim_review_complete",
+        "usage_complete",
+        "expected_searches",
+        "recorded_attempts",
+        "completed_attempts",
+        "partial_attempts",
+        "failed_attempts",
+        "held_out_attempts",
+        "metrics"
+      ],
+      "title": "EvaluationSnapshot",
+      "type": "object"
+    },
+    "EventPage": {
+      "additionalProperties": false,
+      "properties": {
+        "after_seq": {
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "After Seq",
+          "type": "integer"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/$defs/ProgressEvent"
+          },
+          "maxItems": 100,
+          "title": "Events",
+          "type": "array"
+        },
+        "has_more": {
+          "title": "Has More",
+          "type": "boolean"
+        },
+        "next_after_seq": {
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Next After Seq",
+          "type": "integer"
+        },
+        "task_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Task Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "after_seq",
+        "events",
+        "next_after_seq",
+        "has_more"
+      ],
+      "title": "EventPage",
+      "type": "object"
+    },
+    "EventSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_count": {
+          "anyOf": [
+            {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Candidate Count"
+        },
+        "correction_count": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Correction Count"
+        },
+        "gate_outcomes": {
+          "items": {
+            "$ref": "#/$defs/GateOutcome"
+          },
+          "maxItems": 50,
+          "title": "Gate Outcomes",
+          "type": "array"
+        },
+        "model_calls": {
+          "anyOf": [
+            {
+              "maximum": 8,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Calls"
+        },
+        "reason_code": {
+          "anyOf": [
+            {
+              "enum": [
+                "no_candidates",
+                "constraints_failed",
+                "needs_review",
+                "correction_required",
+                "provider_unavailable",
+                "deadline_exceeded",
+                "worker_interrupted",
+                "user_cancelled",
+                "session_deleted"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason Code"
+        },
+        "usage_complete": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Usage Complete"
+        }
+      },
+      "title": "EventSummary",
+      "type": "object"
+    },
+    "EvidenceRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_id": {
+          "maxLength": 128,
+          "pattern": "^ev_[A-Za-z0-9]+(?:_[0-9]{3,})?$",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "profile_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Profile Id",
+          "type": "string"
+        },
+        "skill": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Skill",
+          "type": "string"
+        },
+        "source_excerpt": {
+          "maxLength": 100000,
+          "minLength": 1,
+          "title": "Source Excerpt",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^(?:resume_text|resume_page_(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,})|user_statement_[a-f0-9]{32})$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "source_type": {
+          "enum": [
+            "resume_statement",
+            "user_statement",
+            "artifact_excerpt",
+            "not_established"
+          ],
+          "title": "Source Type",
+          "type": "string"
+        },
+        "verification_status": {
+          "enum": [
+            "project_backed",
+            "resume_claimed",
+            "self_reported"
+          ],
+          "title": "Verification Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "profile_id",
+        "skill",
+        "source_type",
+        "source_excerpt",
+        "source_id",
+        "verification_status"
+      ],
+      "title": "EvidenceRecord",
+      "type": "object"
+    },
+    "EvidenceSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_content_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Candidate Content Sha256",
+          "type": "string"
+        },
+        "candidate_evidence": {
+          "maxProperties": 500,
+          "patternProperties": {
+            "^ev_[A-Za-z0-9]+(?:_[0-9]{3,})?$": {
+              "$ref": "#/$defs/EvidenceRecord"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 128
+          },
+          "title": "Candidate Evidence",
+          "type": "object"
+        },
+        "captured_at": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+          "title": "Captured At",
+          "type": "string"
+        },
+        "corpus_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Corpus Sha256",
+          "type": "string"
+        },
+        "jobs": {
+          "maxProperties": 10,
+          "patternProperties": {
+            "^job_(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,})$": {
+              "$ref": "#/$defs/JobSource"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 128
+          },
+          "title": "Jobs",
+          "type": "object"
+        },
+        "preference_version": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Preference Version",
+          "type": "integer"
+        },
+        "profile_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Profile Id",
+          "type": "string"
+        },
+        "profile_version": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Profile Version",
+          "type": "integer"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "run_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "unavailable_references": {
+          "items": {
+            "$ref": "#/$defs/UnavailableReference"
+          },
+          "maxItems": 500,
+          "title": "Unavailable References",
+          "type": "array"
+        }
+      },
+      "required": [
+        "run_id",
+        "profile_id",
+        "profile_version",
+        "preference_version",
+        "corpus_sha256",
+        "candidate_content_sha256",
+        "captured_at",
+        "provenance",
+        "candidate_evidence",
+        "jobs",
+        "unavailable_references"
+      ],
+      "title": "EvidenceSnapshot",
+      "type": "object"
+    },
+    "ExtractionOperation": {
+      "additionalProperties": false,
+      "properties": {
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SafeError"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "operation_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Operation Id",
+          "type": "string"
+        },
+        "poll_after_ms": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 250,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Poll After Ms"
+        },
+        "profile_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,128}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Profile Id"
+        },
+        "retry_allowed": {
+          "const": false,
+          "default": false,
+          "title": "Retry Allowed",
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "succeeded",
+            "failed",
+            "indeterminate"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "operation_id",
+        "status",
+        "profile_id",
+        "error",
+        "poll_after_ms"
+      ],
+      "title": "ExtractionOperation",
+      "type": "object"
+    },
+    "ExtractionPreview": {
+      "additionalProperties": false,
+      "properties": {
+        "available": {
+          "title": "Available",
+          "type": "boolean"
+        },
+        "origin": {
+          "enum": [
+            "pasted_text",
+            "pdf_text",
+            "vision_transcription",
+            "fictional_sample",
+            "unavailable"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "profile_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Profile Id",
+          "type": "string"
+        },
+        "profile_version": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Profile Version",
+          "type": "integer"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "maxLength": 100000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Text"
+        },
+        "truncated": {
+          "title": "Truncated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "profile_id",
+        "profile_version",
+        "available",
+        "text",
+        "truncated",
+        "origin"
+      ],
+      "title": "ExtractionPreview",
+      "type": "object"
+    },
+    "ExtractionReadiness": {
+      "additionalProperties": false,
+      "properties": {
+        "admission_ready": {
+          "title": "Admission Ready",
+          "type": "boolean"
+        },
+        "deadline_ready": {
+          "title": "Deadline Ready",
+          "type": "boolean"
+        },
+        "deletion_ready": {
+          "title": "Deletion Ready",
+          "type": "boolean"
+        },
+        "idempotency_ready": {
+          "title": "Idempotency Ready",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "idempotency_ready",
+        "admission_ready",
+        "deadline_ready",
+        "deletion_ready"
+      ],
+      "title": "ExtractionReadiness",
+      "type": "object"
+    },
+    "FeedbackInput": {
+      "additionalProperties": false,
+      "properties": {
+        "job_id": {
+          "maxLength": 128,
+          "pattern": "^job_(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,})$",
+          "title": "Job Id",
+          "type": "string"
+        },
+        "relevance": {
+          "enum": [
+            "relevant",
+            "not_relevant"
+          ],
+          "title": "Relevance",
+          "type": "string"
+        },
+        "run_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Run Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id",
+        "job_id",
+        "relevance"
+      ],
+      "title": "FeedbackInput",
+      "type": "object"
+    },
+    "FeedbackResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "feedback_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Feedback Id",
+          "type": "string"
+        },
+        "job_id": {
+          "maxLength": 128,
+          "pattern": "^job_(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,})$",
+          "title": "Job Id",
+          "type": "string"
+        },
+        "relevance": {
+          "enum": [
+            "relevant",
+            "not_relevant"
+          ],
+          "title": "Relevance",
+          "type": "string"
+        },
+        "run_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Run Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id",
+        "job_id",
+        "relevance",
+        "feedback_id"
+      ],
+      "title": "FeedbackResponse",
+      "type": "object"
+    },
+    "GateOutcome": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "enum": [
+            "listing_status",
+            "work_mode_and_location",
+            "student_eligibility",
+            "experience_limit",
+            "internal_consistency"
+          ],
+          "title": "Field",
+          "type": "string"
+        },
+        "job_id": {
+          "maxLength": 128,
+          "pattern": "^job_(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,})$",
+          "title": "Job Id",
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "pass",
+            "fail",
+            "unknown"
+          ],
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "field",
+        "result"
+      ],
+      "title": "GateOutcome",
+      "type": "object"
+    },
+    "HardConstraints": {
+      "additionalProperties": false,
+      "properties": {
+        "allowed_cities": {
+          "items": {
+            "enum": [
+              "Bengaluru",
+              "Delhi",
+              "Hyderabad",
+              "Pune",
+              "Mumbai",
+              "Chennai",
+              "San Francisco",
+              "New York",
+              "Toronto",
+              "Vancouver"
+            ],
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Allowed Cities",
+          "type": "array"
+        },
+        "allowed_work_modes": {
+          "items": {
+            "enum": [
+              "remote",
+              "hybrid",
+              "onsite"
+            ],
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Allowed Work Modes",
+          "type": "array"
+        },
+        "exclude_completed_degree_required": {
+          "default": true,
+          "title": "Exclude Completed Degree Required",
+          "type": "boolean"
+        },
+        "excluded_keywords": {
+          "items": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Excluded Keywords",
+          "type": "array"
+        },
+        "max_required_yoe": {
+          "default": 1.0,
+          "minimum": 0,
+          "title": "Max Required Yoe",
+          "type": "number"
+        },
+        "require_india_remote_if_remote": {
+          "default": true,
+          "title": "Require India Remote If Remote",
+          "type": "boolean"
+        },
+        "require_student_eligible": {
+          "default": true,
+          "title": "Require Student Eligible",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "allowed_work_modes",
+        "allowed_cities"
+      ],
+      "title": "HardConstraints",
+      "type": "object"
+    },
+    "HardPatch": {
+      "additionalProperties": false,
+      "properties": {
+        "allowed_cities": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "Bengaluru",
+                  "Delhi",
+                  "Hyderabad",
+                  "Pune",
+                  "Mumbai",
+                  "Chennai",
+                  "San Francisco",
+                  "New York",
+                  "Toronto",
+                  "Vancouver"
+                ],
+                "type": "string"
+              },
+              "maxItems": 10,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Allowed Cities"
+        },
+        "allowed_work_modes": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "remote",
+                  "hybrid",
+                  "onsite"
+                ],
+                "type": "string"
+              },
+              "maxItems": 3,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Allowed Work Modes"
+        },
+        "exclude_completed_degree_required": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exclude Completed Degree Required"
+        },
+        "excluded_keywords": {
+          "anyOf": [
+            {
+              "items": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 50,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Excluded Keywords"
+        },
+        "max_required_yoe": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Required Yoe"
+        },
+        "require_india_remote_if_remote": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Require India Remote If Remote"
+        },
+        "require_student_eligible": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Require Student Eligible"
+        }
+      },
+      "title": "HardPatch",
+      "type": "object"
+    },
+    "JobAssessment": {
+      "additionalProperties": false,
+      "properties": {
+        "captured_at": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+          "title": "Captured At",
+          "type": "string"
+        },
+        "company": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Company",
+          "type": "string"
+        },
+        "constraint_checks": {
+          "items": {
+            "$ref": "#/$defs/ConstraintCheck"
+          },
+          "maxItems": 5,
+          "minItems": 5,
+          "title": "Constraint Checks",
+          "type": "array"
+        },
+        "decision": {
+          "enum": [
+            "accept",
+            "needs_review",
+            "reject",
+            "revise"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "gaps": {
+          "items": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "title": "Gaps",
+          "type": "array"
+        },
+        "internal_rank_score": {
+          "default": 0.0,
+          "title": "Internal Rank Score",
+          "type": "number"
+        },
+        "job_id": {
+          "maxLength": 128,
+          "pattern": "^job_(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,})$",
+          "title": "Job Id",
+          "type": "string"
+        },
+        "source_url": {
+          "maxLength": 2048,
+          "pattern": "^https?://[^\\s/]+(?:/[^\\s]*)?$",
+          "title": "Source Url",
+          "type": "string"
+        },
+        "supported_matches": {
+          "items": {
+            "$ref": "#/$defs/SupportedMatch"
+          },
+          "maxItems": 100,
+          "title": "Supported Matches",
+          "type": "array"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "unknowns": {
+          "items": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "title": "Unknowns",
+          "type": "array"
+        }
+      },
+      "required": [
+        "job_id",
+        "title",
+        "company",
+        "source_url",
+        "captured_at",
+        "decision",
+        "supported_matches",
+        "gaps",
+        "unknowns",
+        "constraint_checks"
+      ],
+      "title": "JobAssessment",
+      "type": "object"
+    },
+    "JobSource": {
+      "additionalProperties": false,
+      "properties": {
+        "captured_at": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+          "title": "Captured At",
+          "type": "string"
+        },
+        "company": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Company",
+          "type": "string"
+        },
+        "constraint_checks": {
+          "items": {
+            "$ref": "#/$defs/ConstraintCheck"
+          },
+          "maxItems": 5,
+          "minItems": 5,
+          "title": "Constraint Checks",
+          "type": "array"
+        },
+        "content_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Content Sha256",
+          "type": "string"
+        },
+        "excerpts": {
+          "maxProperties": 500,
+          "patternProperties": {
+            "^job_(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,})_ex_(?:0[1-9]|[1-9][0-9]+)$": {
+              "maxLength": 100000,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 160
+          },
+          "title": "Excerpts",
+          "type": "object"
+        },
+        "job_id": {
+          "maxLength": 128,
+          "pattern": "^job_(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,})$",
+          "title": "Job Id",
+          "type": "string"
+        },
+        "norm_cities": {
+          "items": {
+            "enum": [
+              "Bengaluru",
+              "Delhi",
+              "Hyderabad",
+              "Pune",
+              "Mumbai",
+              "Chennai",
+              "San Francisco",
+              "New York",
+              "Toronto",
+              "Vancouver"
+            ],
+            "type": "string"
+          },
+          "title": "Norm Cities",
+          "type": "array"
+        },
+        "norm_degree_completed_required": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Norm Degree Completed Required"
+        },
+        "norm_min_yoe": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Norm Min Yoe"
+        },
+        "norm_remote_region": {
+          "enum": [
+            "india_eligible",
+            "global_remote",
+            "non_india_restricted",
+            "unknown"
+          ],
+          "title": "Norm Remote Region",
+          "type": "string"
+        },
+        "norm_student_eligible": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Norm Student Eligible"
+        },
+        "norm_work_mode": {
+          "enum": [
+            "remote",
+            "hybrid",
+            "onsite",
+            "unknown"
+          ],
+          "title": "Norm Work Mode",
+          "type": "string"
+        },
+        "source_status": {
+          "enum": [
+            "active",
+            "closed"
+          ],
+          "title": "Source Status",
+          "type": "string"
+        },
+        "source_url": {
+          "maxLength": 2048,
+          "pattern": "^https?://[^\\s/]+(?:/[^\\s]*)?$",
+          "title": "Source Url",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "title",
+        "company",
+        "source_url",
+        "captured_at",
+        "content_sha256",
+        "source_status",
+        "norm_work_mode",
+        "norm_remote_region",
+        "norm_cities",
+        "norm_student_eligible",
+        "norm_degree_completed_required",
+        "norm_min_yoe",
+        "constraint_checks",
+        "excerpts"
+      ],
+      "title": "JobSource",
+      "type": "object"
+    },
+    "Metric": {
+      "additionalProperties": false,
+      "properties": {
+        "denominator": {
+          "anyOf": [
+            {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Denominator"
+        },
+        "missing_reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "no_coverage",
+                "pending_review",
+                "incomplete_usage"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Missing Reason"
+        },
+        "numerator": {
+          "anyOf": [
+            {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Numerator"
+        },
+        "sample_size": {
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Sample Size",
+          "type": "integer"
+        },
+        "unit": {
+          "enum": [
+            "ratio",
+            "milliseconds",
+            "tokens",
+            "usd"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "value",
+        "numerator",
+        "denominator",
+        "sample_size",
+        "unit",
+        "missing_reason"
+      ],
+      "title": "Metric",
+      "type": "object"
+    },
+    "PreferencePatch": {
+      "additionalProperties": false,
+      "properties": {
+        "expected_version": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Expected Version",
+          "type": "integer"
+        },
+        "hard_constraints": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HardPatch"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "reason": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "soft_preferences": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SoftPatch"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "expected_version",
+        "reason"
+      ],
+      "title": "PreferencePatch",
+      "type": "object"
+    },
+    "PreferenceState": {
+      "additionalProperties": false,
+      "properties": {
+        "hard_constraints": {
+          "$ref": "#/$defs/HardConstraints"
+        },
+        "profile_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Profile Id",
+          "type": "string"
+        },
+        "soft_preferences": {
+          "$ref": "#/$defs/SoftPreferences"
+        },
+        "updated_at": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+          "title": "Updated At",
+          "type": "string"
+        },
+        "version": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "profile_id",
+        "version",
+        "hard_constraints",
+        "soft_preferences",
+        "updated_at"
+      ],
+      "title": "PreferenceState",
+      "type": "object"
+    },
+    "ProfilePDFInput": {
+      "additionalProperties": false,
+      "description": "Multipart schema only; file bytes are validated by the future upload handler.",
+      "properties": {
+        "file": {
+          "format": "binary",
+          "minLength": 1,
+          "title": "File",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "file"
+      ],
+      "title": "ProfilePDFInput",
+      "type": "object"
+    },
+    "ProfileTextInput": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "raw_text": {
+          "maxLength": 100000,
+          "minLength": 1,
+          "title": "Raw Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "raw_text"
+      ],
+      "title": "ProfileTextInput",
+      "type": "object"
+    },
+    "ProfileView": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceRecord"
+          },
+          "maxItems": 500,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "extraction_operation_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,128}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Extraction Operation Id"
+        },
+        "is_confirmed": {
+          "title": "Is Confirmed",
+          "type": "boolean"
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "personal",
+            "sample"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "preferences": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PreferenceState"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "profile_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Profile Id",
+          "type": "string"
+        },
+        "profile_version": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Profile Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "profile_id",
+        "name",
+        "profile_version",
+        "is_confirmed",
+        "evidence",
+        "preferences",
+        "origin",
+        "extraction_operation_id"
+      ],
+      "title": "ProfileView",
+      "type": "object"
+    },
+    "ProgressEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "attempt": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "contract_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Contract Version",
+          "type": "integer"
+        },
+        "duration_ms": {
+          "minimum": 0,
+          "title": "Duration Ms",
+          "type": "number"
+        },
+        "kind": {
+          "enum": [
+            "task_queued",
+            "task_started",
+            "stage_started",
+            "stage_completed",
+            "correction_requested",
+            "task_completed",
+            "task_partial",
+            "task_failed",
+            "task_timed_out",
+            "task_cancelled"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "occurred_at": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+          "title": "Occurred At",
+          "type": "string"
+        },
+        "run_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "seq": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "stage": {
+          "enum": [
+            "queued",
+            "discovery",
+            "retrieval",
+            "hydration",
+            "matching",
+            "verification",
+            "finalizing"
+          ],
+          "title": "Stage",
+          "type": "string"
+        },
+        "summary": {
+          "$ref": "#/$defs/EventSummary"
+        },
+        "task_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Task Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "run_id",
+        "seq",
+        "stage",
+        "attempt",
+        "kind",
+        "occurred_at",
+        "duration_ms",
+        "summary"
+      ],
+      "title": "ProgressEvent",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "execution_mode": {
+          "enum": [
+            "illustrative",
+            "recorded_real",
+            "fresh_real"
+          ],
+          "title": "Execution Mode",
+          "type": "string"
+        },
+        "model_ids": {
+          "items": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Model Ids",
+          "type": "array"
+        },
+        "recorded_at": {
+          "anyOf": [
+            {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Recorded At"
+        },
+        "recording_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,128}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Recording Id"
+        },
+        "source_mode": {
+          "enum": [
+            "synthetic",
+            "live_listings"
+          ],
+          "title": "Source Mode",
+          "type": "string"
+        },
+        "used_mock_fallback": {
+          "title": "Used Mock Fallback",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "source_mode",
+        "execution_mode",
+        "model_ids",
+        "used_mock_fallback",
+        "recording_id",
+        "recorded_at"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "RejectedJob": {
+      "additionalProperties": false,
+      "properties": {
+        "company": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Company",
+          "type": "string"
+        },
+        "failed_constraints": {
+          "items": {
+            "$ref": "#/$defs/ConstraintCheck"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Failed Constraints",
+          "type": "array"
+        },
+        "job_id": {
+          "maxLength": 128,
+          "pattern": "^job_(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,})$",
+          "title": "Job Id",
+          "type": "string"
+        },
+        "rejection_summary": {
+          "maxLength": 100000,
+          "minLength": 1,
+          "title": "Rejection Summary",
+          "type": "string"
+        },
+        "similarity_score": {
+          "title": "Similarity Score",
+          "type": "number"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "title",
+        "company",
+        "similarity_score",
+        "failed_constraints",
+        "rejection_summary"
+      ],
+      "title": "RejectedJob",
+      "type": "object"
+    },
+    "Replay": {
+      "additionalProperties": false,
+      "properties": {
+        "approved_for_publication": {
+          "const": true,
+          "title": "Approved For Publication",
+          "type": "boolean"
+        },
+        "contains_personal_data": {
+          "const": false,
+          "title": "Contains Personal Data",
+          "type": "boolean"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/$defs/ProgressEvent"
+          },
+          "maxItems": 100,
+          "title": "Events",
+          "type": "array"
+        },
+        "evidence": {
+          "$ref": "#/$defs/EvidenceSnapshot"
+        },
+        "result": {
+          "$ref": "#/$defs/SearchResult"
+        },
+        "scenario_slug": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Scenario Slug",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scenario_slug",
+        "title",
+        "contains_personal_data",
+        "approved_for_publication",
+        "result",
+        "evidence",
+        "events"
+      ],
+      "title": "Replay",
+      "type": "object"
+    },
+    "SafeError": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "invalid_request",
+            "unsupported_media_type",
+            "upload_too_large",
+            "not_found",
+            "session_required",
+            "session_expired",
+            "session_revoked",
+            "service_forbidden",
+            "not_ready",
+            "version_conflict",
+            "profile_version_conflict",
+            "already_confirmed",
+            "idempotency_conflict",
+            "operation_pending",
+            "extraction_indeterminate",
+            "queue_full",
+            "quota_exceeded",
+            "execution_disabled",
+            "provider_unavailable",
+            "extraction_failed",
+            "deadline_exceeded",
+            "worker_interrupted",
+            "internal_error"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "field_errors": {
+          "additionalProperties": {
+            "items": {
+              "enum": [
+                "required",
+                "invalid",
+                "too_long",
+                "too_large",
+                "unsupported",
+                "duplicate",
+                "conflict"
+              ],
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "type": "array"
+          },
+          "propertyNames": {
+            "enum": [
+              "name",
+              "raw_text",
+              "file",
+              "user_query",
+              "hard_constraints",
+              "soft_preferences",
+              "confirmed_evidence_ids",
+              "self_reported_skills",
+              "expected_version",
+              "idempotency_key",
+              "source_mode",
+              "system_variant"
+            ]
+          },
+          "title": "Field Errors",
+          "type": "object"
+        },
+        "message": {
+          "maxLength": 200,
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "SafeError",
+      "type": "object"
+    },
+    "SampleProfileInput": {
+      "additionalProperties": false,
+      "properties": {
+        "sample_id": {
+          "const": "demo_student_v1",
+          "title": "Sample Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sample_id"
+      ],
+      "title": "SampleProfileInput",
+      "type": "object"
+    },
+    "SearchResult": {
+      "additionalProperties": false,
+      "properties": {
+        "created_at": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+          "title": "Created At",
+          "type": "string"
+        },
+        "estimated_cost_usd": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Estimated Cost Usd"
+        },
+        "latency_ms": {
+          "minimum": 0,
+          "title": "Latency Ms",
+          "type": "number"
+        },
+        "needs_review_list": {
+          "items": {
+            "$ref": "#/$defs/JobAssessment"
+          },
+          "maxItems": 10,
+          "title": "Needs Review List",
+          "type": "array"
+        },
+        "preference_version": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Preference Version",
+          "type": "integer"
+        },
+        "profile_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Profile Id",
+          "type": "string"
+        },
+        "profile_version": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Profile Version",
+          "type": "integer"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "query": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "Query",
+          "type": "string"
+        },
+        "rejected_counterfactuals": {
+          "items": {
+            "$ref": "#/$defs/RejectedJob"
+          },
+          "maxItems": 10,
+          "title": "Rejected Counterfactuals",
+          "type": "array"
+        },
+        "run_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "shortlist": {
+          "items": {
+            "$ref": "#/$defs/JobAssessment"
+          },
+          "maxItems": 5,
+          "title": "Shortlist",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "partial",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "system_variant": {
+          "enum": [
+            "retrieval_only",
+            "single_agent",
+            "multi_agent"
+          ],
+          "title": "System Variant",
+          "type": "string"
+        },
+        "task_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Task Id",
+          "type": "string"
+        },
+        "total_tokens": {
+          "anyOf": [
+            {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Total Tokens"
+        },
+        "usage_complete": {
+          "title": "Usage Complete",
+          "type": "boolean"
+        },
+        "used_mock_fallback": {
+          "title": "Used Mock Fallback",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "task_id",
+        "run_id",
+        "profile_id",
+        "profile_version",
+        "preference_version",
+        "query",
+        "system_variant",
+        "status",
+        "shortlist",
+        "needs_review_list",
+        "rejected_counterfactuals",
+        "latency_ms",
+        "total_tokens",
+        "estimated_cost_usd",
+        "used_mock_fallback",
+        "created_at",
+        "usage_complete",
+        "provenance"
+      ],
+      "title": "SearchResult",
+      "type": "object"
+    },
+    "SearchTask": {
+      "additionalProperties": false,
+      "properties": {
+        "active_stage": {
+          "anyOf": [
+            {
+              "enum": [
+                "queued",
+                "discovery",
+                "retrieval",
+                "hydration",
+                "matching",
+                "verification",
+                "finalizing"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Active Stage"
+        },
+        "cancellation_requested": {
+          "title": "Cancellation Requested",
+          "type": "boolean"
+        },
+        "created_at": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+          "title": "Created At",
+          "type": "string"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SafeError"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "finished_at": {
+          "anyOf": [
+            {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Finished At"
+        },
+        "last_event_seq": {
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Last Event Seq",
+          "type": "integer"
+        },
+        "legacy_status": {
+          "enum": [
+            "running",
+            "completed",
+            "partial",
+            "failed"
+          ],
+          "title": "Legacy Status",
+          "type": "string"
+        },
+        "poll_after_ms": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 250,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Poll After Ms"
+        },
+        "preference_version": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Preference Version",
+          "type": "integer"
+        },
+        "profile_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Profile Id",
+          "type": "string"
+        },
+        "profile_version": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Profile Version",
+          "type": "integer"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "run_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Started At"
+        },
+        "status": {
+          "enum": [
+            "queued",
+            "running",
+            "cancelling",
+            "completed",
+            "partial",
+            "failed",
+            "timed_out",
+            "cancelled"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "task_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Task Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "run_id",
+        "profile_id",
+        "profile_version",
+        "preference_version",
+        "status",
+        "legacy_status",
+        "active_stage",
+        "cancellation_requested",
+        "last_event_seq",
+        "created_at",
+        "started_at",
+        "finished_at",
+        "poll_after_ms",
+        "error",
+        "provenance"
+      ],
+      "title": "SearchTask",
+      "type": "object"
+    },
+    "SearchTaskInput": {
+      "additionalProperties": false,
+      "properties": {
+        "expected_preference_version": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Expected Preference Version",
+          "type": "integer"
+        },
+        "expected_profile_version": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Expected Profile Version",
+          "type": "integer"
+        },
+        "profile_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Profile Id",
+          "type": "string"
+        },
+        "source_mode": {
+          "const": "synthetic",
+          "title": "Source Mode",
+          "type": "string"
+        },
+        "system_variant": {
+          "enum": [
+            "retrieval_only",
+            "single_agent",
+            "multi_agent"
+          ],
+          "title": "System Variant",
+          "type": "string"
+        },
+        "timeout_seconds": {
+          "default": 120.0,
+          "exclusiveMinimum": 0,
+          "maximum": 120,
+          "title": "Timeout Seconds",
+          "type": "number"
+        },
+        "user_query": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "User Query",
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile_id",
+        "expected_profile_version",
+        "expected_preference_version",
+        "user_query",
+        "system_variant",
+        "source_mode"
+      ],
+      "title": "SearchTaskInput",
+      "type": "object"
+    },
+    "SessionCreated": {
+      "additionalProperties": false,
+      "description": "Private Python-to-gateway response; strip token before browser response.",
+      "properties": {
+        "session": {
+          "$ref": "#/$defs/SessionView"
+        },
+        "session_token": {
+          "pattern": "^[A-Za-z0-9_-]{43,128}$",
+          "title": "Session Token",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session",
+        "session_token"
+      ],
+      "title": "SessionCreated",
+      "type": "object"
+    },
+    "SessionView": {
+      "additionalProperties": false,
+      "properties": {
+        "active_profile_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,128}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Active Profile Id"
+        },
+        "active_task_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,128}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Active Task Id"
+        },
+        "created_at": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+          "title": "Created At",
+          "type": "string"
+        },
+        "expires_at": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+          "title": "Expires At",
+          "type": "string"
+        },
+        "selected_run_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,128}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Selected Run Id"
+        },
+        "session_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Session Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "created_at",
+        "expires_at",
+        "active_profile_id",
+        "active_task_id",
+        "selected_run_id"
+      ],
+      "title": "SessionView",
+      "type": "object"
+    },
+    "SoftPatch": {
+      "additionalProperties": false,
+      "properties": {
+        "prefer_startup": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prefer Startup"
+        },
+        "preferred_skills": {
+          "anyOf": [
+            {
+              "items": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 50,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preferred Skills"
+        },
+        "target_roles": {
+          "anyOf": [
+            {
+              "items": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 50,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Roles"
+        }
+      },
+      "title": "SoftPatch",
+      "type": "object"
+    },
+    "SoftPreferences": {
+      "additionalProperties": false,
+      "properties": {
+        "prefer_startup": {
+          "default": false,
+          "title": "Prefer Startup",
+          "type": "boolean"
+        },
+        "preferred_skills": {
+          "items": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Preferred Skills",
+          "type": "array"
+        },
+        "target_roles": {
+          "items": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Target Roles",
+          "type": "array"
+        }
+      },
+      "required": [
+        "target_roles",
+        "preferred_skills"
+      ],
+      "title": "SoftPreferences",
+      "type": "object"
+    },
+    "SourceAvailability": {
+      "additionalProperties": false,
+      "properties": {
+        "available": {
+          "title": "Available",
+          "type": "boolean"
+        },
+        "reason_code": {
+          "anyOf": [
+            {
+              "enum": [
+                "in_development",
+                "not_configured",
+                "not_ready",
+                "disabled",
+                "capacity",
+                "quota",
+                "not_recorded"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason Code"
+        },
+        "source_mode": {
+          "enum": [
+            "synthetic",
+            "live_listings"
+          ],
+          "title": "Source Mode",
+          "type": "string"
+        }
+      },
+      "required": [
+        "available",
+        "reason_code",
+        "source_mode"
+      ],
+      "title": "SourceAvailability",
+      "type": "object"
+    },
+    "SupportedMatch": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_evidence_ids": {
+          "items": {
+            "maxLength": 128,
+            "pattern": "^ev_[A-Za-z0-9]+(?:_[0-9]{3,})?$",
+            "type": "string"
+          },
+          "maxItems": 500,
+          "minItems": 1,
+          "title": "Candidate Evidence Ids",
+          "type": "array"
+        },
+        "explanation": {
+          "maxLength": 100000,
+          "minLength": 1,
+          "title": "Explanation",
+          "type": "string"
+        },
+        "is_self_reported_only": {
+          "default": false,
+          "title": "Is Self Reported Only",
+          "type": "boolean"
+        },
+        "job_excerpt_ids": {
+          "items": {
+            "maxLength": 160,
+            "pattern": "^job_(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,})_ex_(?:0[1-9]|[1-9][0-9]+)$",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Job Excerpt Ids",
+          "type": "array"
+        },
+        "requirement": {
+          "maxLength": 100000,
+          "minLength": 1,
+          "title": "Requirement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requirement",
+        "candidate_evidence_ids",
+        "job_excerpt_ids",
+        "explanation"
+      ],
+      "title": "SupportedMatch",
+      "type": "object"
+    },
+    "TraceResponse": {
+      "additionalProperties": false,
+      "description": "Web-safe counters/events only; private excerpts have their own endpoint.",
+      "properties": {
+        "page": {
+          "$ref": "#/$defs/EventPage"
+        },
+        "run_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "task_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "title": "Task Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id",
+        "task_id",
+        "page"
+      ],
+      "title": "TraceResponse",
+      "type": "object"
+    },
+    "UnavailableReference": {
+      "additionalProperties": false,
+      "properties": {
+        "reason_code": {
+          "enum": [
+            "not_in_snapshot",
+            "source_unavailable",
+            "redacted"
+          ],
+          "title": "Reason Code",
+          "type": "string"
+        },
+        "reference_id": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "pattern": "^ev_[A-Za-z0-9]+(?:_[0-9]{3,})?$",
+              "type": "string"
+            },
+            {
+              "maxLength": 160,
+              "pattern": "^job_(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,})_ex_(?:0[1-9]|[1-9][0-9]+)$",
+              "type": "string"
+            }
+          ],
+          "title": "Reference Id"
+        }
+      },
+      "required": [
+        "reference_id",
+        "reason_code"
+      ],
+      "title": "UnavailableReference",
+      "type": "object"
+    },
+    "UploadLimits": {
+      "additionalProperties": false,
+      "properties": {
+        "accepted_media_types": {
+          "items": {
+            "const": "application/pdf",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "title": "Accepted Media Types",
+          "type": "array"
+        },
+        "max_name_chars": {
+          "const": 200,
+          "default": 200,
+          "title": "Max Name Chars",
+          "type": "integer"
+        },
+        "max_pdf_bytes": {
+          "const": 3145728,
+          "default": 3145728,
+          "title": "Max Pdf Bytes",
+          "type": "integer"
+        },
+        "max_request_bytes": {
+          "const": 3670016,
+          "default": 3670016,
+          "title": "Max Request Bytes",
+          "type": "integer"
+        },
+        "max_text_chars": {
+          "const": 100000,
+          "default": 100000,
+          "title": "Max Text Chars",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "accepted_media_types"
+      ],
+      "title": "UploadLimits",
+      "type": "object"
+    },
+    "UserStatement": {
+      "additionalProperties": false,
+      "properties": {
+        "skill": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Skill",
+          "type": "string"
+        },
+        "statement": {
+          "maxLength": 5000,
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "skill",
+        "statement"
+      ],
+      "title": "UserStatement",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "contract_version": 1,
+  "contracts": {
+    "Capabilities": {
+      "$ref": "#/$defs/Capabilities"
+    },
+    "ConfirmInput": {
+      "$ref": "#/$defs/ConfirmInput"
+    },
+    "DeletionReceipt": {
+      "$ref": "#/$defs/DeletionReceipt"
+    },
+    "DeletionStatus": {
+      "$ref": "#/$defs/DeletionStatus"
+    },
+    "ErrorResponse": {
+      "$ref": "#/$defs/ErrorResponse"
+    },
+    "EvaluationSnapshot": {
+      "$ref": "#/$defs/EvaluationSnapshot"
+    },
+    "EventPage": {
+      "$ref": "#/$defs/EventPage"
+    },
+    "EvidenceSnapshot": {
+      "$ref": "#/$defs/EvidenceSnapshot"
+    },
+    "ExtractionOperation": {
+      "$ref": "#/$defs/ExtractionOperation"
+    },
+    "ExtractionPreview": {
+      "$ref": "#/$defs/ExtractionPreview"
+    },
+    "FeedbackInput": {
+      "$ref": "#/$defs/FeedbackInput"
+    },
+    "FeedbackResponse": {
+      "$ref": "#/$defs/FeedbackResponse"
+    },
+    "PreferencePatch": {
+      "$ref": "#/$defs/PreferencePatch"
+    },
+    "PreferenceState": {
+      "$ref": "#/$defs/PreferenceState"
+    },
+    "ProfilePDFInput": {
+      "$ref": "#/$defs/ProfilePDFInput"
+    },
+    "ProfileTextInput": {
+      "$ref": "#/$defs/ProfileTextInput"
+    },
+    "ProfileView": {
+      "$ref": "#/$defs/ProfileView"
+    },
+    "ProgressEvent": {
+      "$ref": "#/$defs/ProgressEvent"
+    },
+    "Replay": {
+      "$ref": "#/$defs/Replay"
+    },
+    "SampleProfileInput": {
+      "$ref": "#/$defs/SampleProfileInput"
+    },
+    "SearchResult": {
+      "$ref": "#/$defs/SearchResult"
+    },
+    "SearchTask": {
+      "$ref": "#/$defs/SearchTask"
+    },
+    "SearchTaskInput": {
+      "$ref": "#/$defs/SearchTaskInput"
+    },
+    "SessionCreated": {
+      "$ref": "#/$defs/SessionCreated"
+    },
+    "SessionView": {
+      "$ref": "#/$defs/SessionView"
+    },
+    "TraceResponse": {
+      "$ref": "#/$defs/TraceResponse"
+    }
+  },
+  "description": "Proposed web DTOs and route catalog; not registered FastAPI OpenAPI. Cross-field invariants are additionally enforced by Python validators.",
+  "error_http_status": {
+    "already_confirmed": 409,
+    "deadline_exceeded": 504,
+    "execution_disabled": 503,
+    "extraction_failed": 422,
+    "extraction_indeterminate": 409,
+    "idempotency_conflict": 409,
+    "internal_error": 500,
+    "invalid_request": 422,
+    "not_found": 404,
+    "not_ready": 409,
+    "operation_pending": 409,
+    "profile_version_conflict": 409,
+    "provider_unavailable": 502,
+    "queue_full": 429,
+    "quota_exceeded": 429,
+    "service_forbidden": 403,
+    "session_expired": 410,
+    "session_required": 401,
+    "session_revoked": 403,
+    "unsupported_media_type": 415,
+    "upload_too_large": 413,
+    "version_conflict": 409,
+    "worker_interrupted": 503
+  },
+  "routes": [
+    {
+      "authority": "public",
+      "browser_response": "Capabilities",
+      "idempotency_key_required": false,
+      "method": "GET",
+      "path": "/web/v1/capabilities",
+      "request": null,
+      "response": "Capabilities",
+      "status": "planned",
+      "success_statuses": [
+        200
+      ]
+    },
+    {
+      "authority": "gateway",
+      "browser_response": "SessionView",
+      "idempotency_key_required": false,
+      "method": "POST",
+      "path": "/web/v1/sessions",
+      "request": null,
+      "response": "SessionCreated",
+      "status": "planned",
+      "success_statuses": [
+        201
+      ]
+    },
+    {
+      "authority": "session",
+      "browser_response": "SessionView",
+      "idempotency_key_required": false,
+      "method": "GET",
+      "path": "/web/v1/session",
+      "request": null,
+      "response": "SessionView",
+      "status": "planned",
+      "success_statuses": [
+        200
+      ]
+    },
+    {
+      "authority": "session",
+      "browser_response": "DeletionStatus",
+      "idempotency_key_required": true,
+      "method": "DELETE",
+      "path": "/web/v1/session",
+      "request": null,
+      "response": "DeletionReceipt",
+      "status": "planned",
+      "success_statuses": [
+        200,
+        202
+      ]
+    },
+    {
+      "authority": "deletion_receipt",
+      "browser_response": "DeletionStatus",
+      "idempotency_key_required": false,
+      "method": "GET",
+      "path": "/web/v1/session/deletion",
+      "request": null,
+      "response": "DeletionStatus",
+      "status": "planned",
+      "success_statuses": [
+        200,
+        202
+      ]
+    },
+    {
+      "authority": "session",
+      "browser_response": "ProfileView",
+      "idempotency_key_required": true,
+      "method": "POST",
+      "path": "/web/v1/profiles",
+      "request": "ProfileTextInput|ProfilePDFInput",
+      "response": "ProfileView",
+      "status": "planned",
+      "success_statuses": [
+        201
+      ]
+    },
+    {
+      "authority": "session",
+      "browser_response": "ProfileView",
+      "idempotency_key_required": true,
+      "method": "POST",
+      "path": "/web/v1/profiles/sample",
+      "request": "SampleProfileInput",
+      "response": "ProfileView",
+      "status": "planned",
+      "success_statuses": [
+        201
+      ]
+    },
+    {
+      "authority": "session",
+      "browser_response": "ProfileView",
+      "idempotency_key_required": false,
+      "method": "GET",
+      "path": "/web/v1/profiles/{profile_id}",
+      "request": null,
+      "response": "ProfileView",
+      "status": "planned",
+      "success_statuses": [
+        200
+      ]
+    },
+    {
+      "authority": "session",
+      "browser_response": "ExtractionPreview",
+      "idempotency_key_required": false,
+      "method": "GET",
+      "path": "/web/v1/profiles/{profile_id}/extraction",
+      "request": null,
+      "response": "ExtractionPreview",
+      "status": "planned",
+      "success_statuses": [
+        200
+      ]
+    },
+    {
+      "authority": "session",
+      "browser_response": "ExtractionOperation",
+      "idempotency_key_required": false,
+      "method": "GET",
+      "path": "/web/v1/profile-operations/{operation_id}",
+      "request": null,
+      "response": "ExtractionOperation",
+      "status": "planned",
+      "success_statuses": [
+        200
+      ]
+    },
+    {
+      "authority": "session",
+      "browser_response": "ProfileView",
+      "idempotency_key_required": true,
+      "method": "POST",
+      "path": "/web/v1/profiles/{profile_id}/confirm",
+      "request": "ConfirmInput",
+      "response": "ProfileView",
+      "status": "planned",
+      "success_statuses": [
+        200
+      ]
+    },
+    {
+      "authority": "session",
+      "browser_response": "PreferenceState",
+      "idempotency_key_required": true,
+      "method": "PATCH",
+      "path": "/web/v1/profiles/{profile_id}/preferences",
+      "request": "PreferencePatch",
+      "response": "PreferenceState",
+      "status": "planned",
+      "success_statuses": [
+        200
+      ]
+    },
+    {
+      "authority": "session",
+      "browser_response": "SearchTask",
+      "idempotency_key_required": true,
+      "method": "POST",
+      "path": "/web/v1/search-tasks",
+      "request": "SearchTaskInput",
+      "response": "SearchTask",
+      "status": "planned",
+      "success_statuses": [
+        202
+      ]
+    },
+    {
+      "authority": "session",
+      "browser_response": "SearchTask",
+      "idempotency_key_required": false,
+      "method": "GET",
+      "path": "/web/v1/search-tasks/{task_id}",
+      "request": null,
+      "response": "SearchTask",
+      "status": "planned",
+      "success_statuses": [
+        200
+      ]
+    },
+    {
+      "authority": "session",
+      "browser_response": "EventPage",
+      "idempotency_key_required": false,
+      "method": "GET",
+      "path": "/web/v1/search-tasks/{task_id}/events",
+      "request": null,
+      "response": "EventPage",
+      "status": "planned",
+      "success_statuses": [
+        200
+      ]
+    },
+    {
+      "authority": "session",
+      "browser_response": "SearchTask",
+      "idempotency_key_required": true,
+      "method": "POST",
+      "path": "/web/v1/search-tasks/{task_id}/cancel",
+      "request": null,
+      "response": "SearchTask",
+      "status": "planned",
+      "success_statuses": [
+        200,
+        202
+      ]
+    },
+    {
+      "authority": "session",
+      "browser_response": "SearchResult",
+      "idempotency_key_required": false,
+      "method": "GET",
+      "path": "/web/v1/searches/{run_id}",
+      "request": null,
+      "response": "SearchResult",
+      "status": "planned",
+      "success_statuses": [
+        200
+      ]
+    },
+    {
+      "authority": "session",
+      "browser_response": "EvidenceSnapshot",
+      "idempotency_key_required": false,
+      "method": "GET",
+      "path": "/web/v1/searches/{run_id}/evidence",
+      "request": null,
+      "response": "EvidenceSnapshot",
+      "status": "planned",
+      "success_statuses": [
+        200
+      ]
+    },
+    {
+      "authority": "session",
+      "browser_response": "TraceResponse",
+      "idempotency_key_required": false,
+      "method": "GET",
+      "path": "/web/v1/searches/{run_id}/trace",
+      "request": null,
+      "response": "TraceResponse",
+      "status": "planned",
+      "success_statuses": [
+        200
+      ]
+    },
+    {
+      "authority": "session",
+      "browser_response": "FeedbackResponse",
+      "idempotency_key_required": true,
+      "method": "POST",
+      "path": "/web/v1/feedback",
+      "request": "FeedbackInput",
+      "response": "FeedbackResponse",
+      "status": "planned",
+      "success_statuses": [
+        201
+      ]
+    }
+  ],
+  "runtime_openapi_verified": false,
+  "safe_error_messages": {
+    "already_confirmed": "This profile is already confirmed.",
+    "deadline_exceeded": "The operation exceeded its time limit.",
+    "execution_disabled": "Fresh execution is currently unavailable.",
+    "extraction_failed": "Extraction failed. Try readable text or an unlocked PDF.",
+    "extraction_indeterminate": "Extraction outcome is uncertain. It will not retry automatically.",
+    "idempotency_conflict": "This operation key was used for different input.",
+    "internal_error": "The operation could not be completed.",
+    "invalid_request": "Check the highlighted fields.",
+    "not_found": "The requested resource is unavailable.",
+    "not_ready": "This operation is not ready.",
+    "operation_pending": "This operation is still being processed.",
+    "profile_version_conflict": "The profile changed. Review the current version.",
+    "provider_unavailable": "The model service is unavailable. Your saved inputs are retained.",
+    "queue_full": "The search queue is full. Try again later.",
+    "quota_exceeded": "The operation limit has been reached.",
+    "service_forbidden": "This request is not authorized.",
+    "session_expired": "Your session expired. Start again to continue.",
+    "session_required": "Start a session to continue.",
+    "session_revoked": "This session no longer has access.",
+    "unsupported_media_type": "Use text or a PDF file.",
+    "upload_too_large": "The upload exceeds the published limit.",
+    "version_conflict": "Preferences changed. Review the current version.",
+    "worker_interrupted": "Execution was interrupted. It will not restart automatically."
+  },
+  "status": "planned",
+  "task_to_legacy": {
+    "cancelled": "failed",
+    "cancelling": "running",
+    "completed": "completed",
+    "failed": "failed",
+    "partial": "partial",
+    "queued": "running",
+    "running": "running",
+    "timed_out": "failed"
+  },
+  "task_transitions": {
+    "cancelled": [],
+    "cancelling": [
+      "cancelled",
+      "completed",
+      "partial",
+      "failed",
+      "timed_out"
+    ],
+    "completed": [],
+    "failed": [],
+    "partial": [],
+    "queued": [
+      "running",
+      "cancelled",
+      "failed",
+      "timed_out"
+    ],
+    "running": [
+      "cancelling",
+      "completed",
+      "partial",
+      "failed",
+      "timed_out"
+    ],
+    "timed_out": []
+  }
+}

@@ -14,11 +14,14 @@ from __future__ import annotations
 import json
 import os
 import textwrap
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
 import gradio as gr
 import httpx
+import pymupdf as fitz
+from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
 # ---------------------------------------------------------------------------
@@ -69,15 +72,13 @@ _DEMO_SOFT_PREFERENCES = {
 # Per-user in-memory session state
 _EMPTY_SESSION: dict[str, Any] = {
     "profile_id": None,
+    "profile_name": "",
+    "profile_text_preview": "",
     "profile_version": None,
+    "is_confirmed": False,
     "preference_version": None,
     "evidence": [],
-    "staged_skills": [
-        {
-            "skill": "Multi-agent AI",
-            "statement": "Built a multi-agent LangGraph orchestration pipeline with Gemini API.",
-        }
-    ],
+    "staged_skills": [],
     "run_id": None,
     "shortlist": [],
     "needs_review_list": [],
@@ -87,6 +88,10 @@ _EMPTY_SESSION: dict[str, Any] = {
     "last_cost": 0.0,
     "last_latency": 0.0,
 }
+
+
+def _new_session() -> dict:
+    return deepcopy(_EMPTY_SESSION)
 
 
 # ---------------------------------------------------------------------------
@@ -172,35 +177,81 @@ def _build_evidence_table(evidence: list[dict]) -> list[list[str]]:
     return rows
 
 
-def load_demo_profile(session: dict) -> tuple[dict, str, str, str, list]:
+def load_demo_profile(session: dict) -> tuple:
     """Create a demo student profile via API; returns updated session and fields."""
     status, body = _api_post(
         "/profiles",
         json_body={"name": "Jane Smith (Demo Student)", "raw_text": _DEMO_PROFILE_TEXT},
     )
     if status not in (200, 201):
-        return session, _fmt_error(status, body), "", "", []
+        return session, _fmt_error(status, body), gr.skip(), gr.skip(), gr.skip()
 
-    session = dict(_EMPTY_SESSION)
+    session = _new_session()
     session["profile_id"] = body["profile_id"]
+    session["profile_name"] = body["name"]
+    session["profile_text_preview"] = _DEMO_PROFILE_TEXT
     session["profile_version"] = body["profile_version"]
     session["evidence"] = body.get("evidence", [])
     table_rows = _build_evidence_table(session["evidence"])
     msg = f"✅ Demo profile created — ID: {body['profile_id']} (v{body['profile_version']})"
-    return session, msg, "Jane Smith (Demo Student)", _DEMO_PROFILE_TEXT, table_rows
+    return session, msg, session["profile_name"], _DEMO_PROFILE_TEXT, table_rows
 
 
-def upload_pdf_profile(name: str, pdf_path: str | None, session: dict) -> tuple[dict, str, list]:
+def _pdf_preview(pdf_bytes: bytes, evidence: list[dict]) -> str:
+    """Preview the PDF locally without another model call or invented transcription."""
+    try:
+        with fitz.open(stream=pdf_bytes, filetype="pdf") as document:
+            parts, length = [], 0
+            for page in document:
+                text = page.get_text("text", sort=True)
+                parts.append(text)
+                length += len(text)
+                if length >= 20000:
+                    return "\n".join(parts)[:20000] + "\n[Preview truncated at 20,000 characters.]"
+            text = "\n".join(parts).strip()
+            if text:
+                return text
+    except (OSError, RuntimeError, ValueError):
+        # The API has already accepted the PDF; an unavailable local text layer
+        # must not discard the newly created profile or trigger another paid call.
+        pass
+    excerpts = list(dict.fromkeys(ev.get("source_excerpt", "") for ev in evidence))
+    return (
+        "Full PDF text preview unavailable. Extracted evidence excerpts only "
+        "(not a full transcription):\n\n"
+        + ("\n\n".join(excerpts)[:20000] or "No evidence excerpts returned.")
+    )
+
+
+def prepare_pdf_upload(pdf_path: str | None, name: str):
+    """Do not carry the synthetic demo's name into a personal upload."""
+    if pdf_path and name == "Jane Smith (Demo Student)":
+        return ""
+    return gr.skip()
+
+
+def upload_pdf_profile(name: str, pdf_path: str | None, session: dict) -> tuple:
     """Upload a PDF résumé and create draft candidate profile."""
-    if not name or not name.strip():
-        return session, "❌ Please enter candidate name first.", []
+    def failed(message):
+        return session, message, gr.skip(), gr.skip(), gr.skip()
+
+    if not isinstance(name, str) or not name.strip():
+        return failed("❌ Enter your name before uploading; names are not extracted automatically.")
+    if name.strip() == "Jane Smith (Demo Student)":
+        return failed("❌ Replace the demo name with your own name before uploading.")
+    if len(name.strip()) > 200 or "\x00" in name:
+        return failed("❌ Name must be at most 200 characters and contain no NUL characters.")
     if not pdf_path:
-        return session, "❌ Please select a PDF file to upload.", []
+        return failed("❌ Please select a PDF file to upload.")
+    from app.api.routes import MAX_UPLOAD_BYTES
+
     try:
         with open(pdf_path, "rb") as fh:
-            pdf_bytes = fh.read()
-    except OSError as exc:
-        return session, f"❌ Could not read PDF file: {exc}", []
+            pdf_bytes = fh.read(MAX_UPLOAD_BYTES + 1)
+    except OSError:
+        return failed("❌ Could not read the PDF file. Please select it again.")
+    if not pdf_bytes or len(pdf_bytes) > MAX_UPLOAD_BYTES:
+        return failed("❌ PDF must be nonempty and at most 10 MiB.")
 
     status, body = _api_post(
         "/profiles",
@@ -208,55 +259,98 @@ def upload_pdf_profile(name: str, pdf_path: str | None, session: dict) -> tuple[
         data={"name": name.strip()},
     )
     if status not in (200, 201):
-        return session, _fmt_error(status, body), []
+        return failed(_fmt_error(status, body))
 
-    session = dict(_EMPTY_SESSION)
+    session = _new_session()
     session["profile_id"] = body["profile_id"]
+    session["profile_name"] = body["name"]
     session["profile_version"] = body["profile_version"]
     session["evidence"] = body.get("evidence", [])
+    session["profile_text_preview"] = _pdf_preview(pdf_bytes, session["evidence"])
     table_rows = _build_evidence_table(session["evidence"])
-    return session, f"✅ Profile created from PDF — ID: {body['profile_id']}", table_rows
+    return (
+        session,
+        f"✅ Profile created for {body['name']} — ID: {body['profile_id']}. Review the evidence, then confirm.",
+        session["profile_name"],
+        session["profile_text_preview"],
+        table_rows,
+    )
+
+
+def _profile_form_result(result: tuple, previous: dict) -> tuple:
+    notices = ("", "", "", "") if result[0] is not previous else tuple(gr.skip() for _ in range(4))
+    return (*result, *notices)
+
+
+def load_demo_form(session: dict) -> tuple:
+    return _profile_form_result(load_demo_profile(session), session)
+
+
+def upload_pdf_form(name: str, pdf_path: str | None, session: dict) -> tuple:
+    return _profile_form_result(upload_pdf_profile(name, pdf_path, session), session)
 
 
 def add_staged_skill(skill: str, statement: str, session: dict) -> tuple[dict, str]:
     """Stage a self-reported skill to be included when confirming the profile."""
-    if not skill.strip() or not statement.strip():
+    if not session.get("profile_id"):
+        return session, "❌ Create or upload a profile first."
+    if session.get("is_confirmed"):
+        return session, "❌ This profile is already confirmed. Create a new draft to add skills."
+    if not isinstance(skill, str) or not isinstance(statement, str) or not skill.strip() or not statement.strip():
         return session, "❌ Skill and statement are both required."
+    skill, statement = skill.strip(), statement.strip()
+    if len(skill) > 200 or len(statement) > 5000 or "\x00" in skill + statement:
+        return session, "❌ Skill must be at most 200 characters; statement at most 5,000. NUL characters are not supported."
+    session = deepcopy(session)
     staged = session.get("staged_skills", [])
-    staged.append({"skill": skill.strip(), "statement": statement.strip()})
+    updated = any(item["skill"].casefold() == skill.casefold() for item in staged)
+    staged = [item for item in staged if item["skill"].casefold() != skill.casefold()]
+    if len(staged) >= 50:
+        return session, "❌ At most 50 self-reported skills can be staged."
+    staged.append({"skill": skill, "statement": statement})
     session["staged_skills"] = staged
-    return session, f"✅ Staged '{skill.strip()}' for confirmation ({len(staged)} skill(s) ready)."
+    action = "Updated" if updated else "Staged"
+    return session, f"✅ {action} '{skill}' for confirmation ({len(staged)} skill(s) ready)."
 
 
 def confirm_profile(session: dict, remove_bengaluru: bool) -> tuple[dict, str, list]:
     """Confirm draft profile, attaching self-reported skills and saving v1 preferences."""
     if not session.get("profile_id"):
         return session, "❌ Create or load a profile first.", []
+    if session.get("is_confirmed"):
+        return session, "Profile is already confirmed. Use Update Preferences for changes.", _build_evidence_table(session.get("evidence", []))
 
     hard = dict(_DEMO_HARD_CONSTRAINTS)
     if remove_bengaluru:
         hard["allowed_cities"] = []
         hard["allowed_work_modes"] = ["remote"]
 
-    staged_skills = session.get("staged_skills") or [
-        {
-            "skill": "Multi-agent AI",
-            "statement": "Built a multi-agent LangGraph orchestration pipeline with Gemini API.",
-        }
-    ]
+    from app.api.routes import ConfirmInput
+
+    try:
+        payload = ConfirmInput(
+            hard_constraints=hard,
+            soft_preferences=deepcopy(_DEMO_SOFT_PREFERENCES),
+            self_reported_skills=session.get("staged_skills", []),
+        ).model_dump(mode="json")
+    except ValidationError as error:
+        messages = "; ".join(
+            item["msg"] for item in error.errors(include_input=False, include_context=False)
+        )
+        return session, f"❌ Cannot confirm: {messages}", _build_evidence_table(session.get("evidence", []))
 
     status, body = _api_post(
         f"/profiles/{session['profile_id']}/confirm",
-        json_body={
-            "hard_constraints": hard,
-            "soft_preferences": _DEMO_SOFT_PREFERENCES,
-            "self_reported_skills": staged_skills,
-        },
+        json_body=payload,
     )
     if status not in (200, 201):
         return session, _fmt_error(status, body), _build_evidence_table(session.get("evidence", []))
 
-    session["preference_version"] = body.get("preferences", {}).get("version", 1)
+    session = deepcopy(session)
+    session["profile_version"] = body["profile_version"]
+    session["is_confirmed"] = body["is_confirmed"]
+    session["staged_skills"] = []
+    session["preference_version"] = body["preferences"]["version"]
     session["evidence"] = body.get("evidence", [])
     table_rows = _build_evidence_table(session["evidence"])
     cities = "Remote-only" if remove_bengaluru else "Bengaluru + Remote"
@@ -295,8 +389,10 @@ def simulate_session_restart(session: dict) -> tuple[dict, str, list]:
         return session, "❌ No active profile in session. Load a profile first.", []
 
     # Reset in-memory search results to prove persistence isn't just in-memory state
-    fresh_session = dict(_EMPTY_SESSION)
+    fresh_session = _new_session()
     fresh_session["profile_id"] = pid
+    for key in ("profile_name", "profile_text_preview", "profile_version", "is_confirmed"):
+        fresh_session[key] = session.get(key, fresh_session[key])
 
     # Attempt direct DB read to verify PostgreSQL committed state
     db_verified = False
@@ -646,7 +742,7 @@ def build_app() -> gr.Blocks:
     with gr.Blocks(title="CareerMatch Reviewer") as app:
 
         # Global per-user session state
-        session = gr.State(value=dict(_EMPTY_SESSION))
+        session = gr.State(value=_new_session)
 
         # Brand header with yellow logo accent
         gr.HTML("""
@@ -670,7 +766,7 @@ def build_app() -> gr.Blocks:
                 with gr.Row():
                     btn_demo = gr.Button("⚡ Load Demo Student Profile", variant="primary", scale=2)
                     with gr.Column(scale=3):
-                        profile_name = gr.Textbox(label="Candidate Name", placeholder="e.g. Jane Smith")
+                        profile_name = gr.Textbox(label="Candidate Name", placeholder="Enter your name before uploading")
                         pdf_upload = gr.File(label="Upload PDF Résumé", file_types=[".pdf"])
                         btn_pdf = gr.Button("Upload PDF Profile", variant="secondary")
 
@@ -678,22 +774,23 @@ def build_app() -> gr.Blocks:
                 profile_text_preview = gr.Textbox(
                     label="Profile Text Preview", lines=6, interactive=False
                 )
+                gr.Markdown("Your name is entered manually. Uploading a PDF replaces the active draft and preview; optional skills are added only when you stage them.")
 
                 gr.Markdown("---\n### Step 2: Add Self-Reported Skills (Optional)")
                 with gr.Row():
                     skill_input = gr.Textbox(
-                        label="Skill", placeholder="e.g. Multi-agent AI", value="Multi-agent AI", scale=2
+                        label="Skill", placeholder="e.g. Multi-agent AI", scale=2
                     )
                     statement_input = gr.Textbox(
                         label="Supporting Statement",
                         placeholder="Describe your project or claimed experience...",
-                        value="Built a multi-agent LangGraph orchestration pipeline with Gemini API.",
                         scale=4,
                     )
                     btn_add_skill = gr.Button("Stage Skill", variant="secondary", scale=1)
                 skill_status = gr.Textbox(label="Skill Staging Status", interactive=False, elem_classes=["cm-status"])
 
                 gr.Markdown("---\n### Step 3: Confirm Profile & Save Initial Preferences")
+                gr.Markdown("Initial preferences: remote or Bengaluru hybrid roles, India-remote eligibility, student eligibility, no required completed degree, and at most 1 year required experience. Role interests: backend/software/Python. These are demo defaults, not inferred from your résumé.")
                 with gr.Row():
                     chk_remove_bengaluru = gr.Checkbox(
                         label="Remove Bengaluru (narrow to remote-only from start)", value=False
@@ -735,15 +832,24 @@ def build_app() -> gr.Blocks:
                 restart_status = gr.Textbox(label="Restart Status", interactive=False, elem_classes=["cm-status"])
 
                 # Tab 1 Event Wiring
+                profile_outputs = [
+                    session, profile_status, profile_name, profile_text_preview,
+                    evidence_table, skill_status, confirm_status, pref_status, restart_status,
+                ]
                 btn_demo.click(
-                    fn=load_demo_profile,
+                    fn=load_demo_form,
                     inputs=[session],
-                    outputs=[session, profile_status, profile_name, profile_text_preview, evidence_table],
+                    outputs=profile_outputs,
                 )
                 btn_pdf.click(
-                    fn=upload_pdf_profile,
+                    fn=upload_pdf_form,
                     inputs=[profile_name, pdf_upload, session],
-                    outputs=[session, profile_status, evidence_table],
+                    outputs=profile_outputs,
+                )
+                pdf_upload.change(
+                    fn=prepare_pdf_upload,
+                    inputs=[pdf_upload, profile_name],
+                    outputs=[profile_name],
                 )
                 btn_add_skill.click(
                     fn=add_staged_skill,
